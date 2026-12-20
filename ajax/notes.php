@@ -17,6 +17,7 @@ Endpoint::requireToken();
 $users_id = Endpoint::currentUser();
 $action   = Endpoint::stringParam('action', 16);
 
+$ok = true;
 switch ($action) {
     case 'add':
         $remindTs = Endpoint::intParam('remind_ts');
@@ -51,15 +52,15 @@ switch ($action) {
         break;
 
     case 'toggle':
-        Note::setDone(Endpoint::intParam('id'), $users_id, (bool)Endpoint::intParam('done'));
+        $ok = Note::setDone(Endpoint::intParam('id'), $users_id, (bool)Endpoint::intParam('done'));
         break;
 
     case 'seen':
-        Note::markNotified(Endpoint::intParam('id'), $users_id);
+        $ok = Note::markNotified(Endpoint::intParam('id'), $users_id);
         break;
 
     case 'delete':
-        Note::remove(Endpoint::intParam('id'), $users_id);
+        $ok = Note::remove(Endpoint::intParam('id'), $users_id);
         break;
 
     default:
@@ -67,7 +68,7 @@ switch ($action) {
 }
 
 Endpoint::json([
-    'success' => true,
+    'success' => $ok,
     'notes'   => Note::getForUser($users_id),
     'due'     => Note::countDue($users_id),
 ]);

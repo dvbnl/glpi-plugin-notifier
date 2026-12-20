@@ -15,7 +15,10 @@ Endpoint::requireToken();
 $users_id = Endpoint::currentUser();
 $id       = Endpoint::intParam('id');
 
-$ok = Notification::markUnread($id, $users_id);
+$ids = Endpoint::stringParam('ids', 1500);
+$ok = $ids === ''
+    ? Notification::markUnread($id, $users_id)
+    : Notification::setManyRead($users_id, explode(',', $ids), false);
 
 Endpoint::json([
     'success'       => $ok,

@@ -14,9 +14,11 @@ Endpoint::requireToken();
 
 $users_id = Endpoint::currentUser();
 
-$ok = Notification::markAllRead($users_id);
+$changed = [];
+$ok = Notification::markAllRead($users_id, Endpoint::stringParam('q'), Endpoint::stringParam('type'), $changed);
 
 Endpoint::json([
+    'changed'       => $ok ? $changed : [],
     'success'       => $ok,
     'unread'        => Notification::countUnread($users_id),
     'unread_groups' => Notification::countUnreadGroups($users_id),

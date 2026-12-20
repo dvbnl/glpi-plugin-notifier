@@ -49,6 +49,24 @@
 
     // Hydrated by ajax/boot.php before first paint.
     var T = {
+        today:               'Today',
+        yesterday:           'Yesterday',
+        earlier:             'Earlier',
+        undo:                'Undo',
+        marked:              'Marked as read',
+        mentions:            'Mentions',
+        allTypes:            'All types',
+        readOnOpen:          'Mark as read on open',
+        readOnOpenHint:      'Turn this off to keep notifications unread when you open an item.',
+        density:             'Display density',
+        compact:             'Compact',
+        comfortable:         'Comfortable',
+        more:                'More actions',
+        customTime:          'Choose a time within 7 days',
+        matching:            'Mark all matches as read',
+        filterEmpty:         'No matching notifications',
+        filterHint:          'Change the filter or search term.',
+        densityHint:         'Choose the spacing between notifications on this device.',
         notifications:       'Notifications',
         markAllRead:         'Mark all as read',
         markAsRead:          'Mark as read',
@@ -68,7 +86,7 @@
         colDirect:           'Assigned to me',
         colGroup:            'Assigned to my group',
         colEntity:           'New in my entities',
-        entityHint:          'Entity updates are new items created in an entity you have technician rights in, even before anyone is assigned. Off by default.',
+        entityHint:          'Entity updates are new items created in an entity you have technician rights in, even before anyone is assigned.',
         typeTicket:          'Tickets',
         typeChange:          'Changes',
         typeProblem:         'Problems',
@@ -138,6 +156,7 @@
         quick_actions_enabled: true,
         snooze_enabled:        true,
         entity_watch_enabled:  true,
+        bell_color:            '',
         statuses:              {}
     };
 
@@ -151,6 +170,8 @@
         loaded:       0,
         tab:          loadTab(),
         search:       '',
+        type:         '',
+        drafts:       new Map(),
         expanded:     new Set(),
         prefs:        {},
         notes:        [],
@@ -287,7 +308,10 @@
 
     function readJson(response) {
         if (!response.ok) throw new Error('HTTP ' + response.status);
-        return response.json();
+        return response.json().then(function(data) {
+            if (data && data.success === false) throw new Error(data.error || 'failed');
+            return data;
+        });
     }
 
     function refreshToken() {
@@ -309,12 +333,16 @@
 
         // One popup per batch: a fan-out can produce a dozen rows at once.
         var primary = items[0];
+        var title = primary.title || T.newNotification;
+        if (primary.items_id && title.indexOf('#' + primary.items_id) === -1) {
+            title = primary.itemtype + ' #' + primary.items_id + ' · ' + title;
+        }
         var body    = items.length > 1
-            ? t('groupedUpdates', { n: items.length })
+            ? t('groupedUpdates', { n: items.length }) + ' · ' + primary.message
             : (primary.actor_name ? primary.actor_name + ' — ' + primary.message : primary.message);
 
         try {
-            var note = new window.Notification(primary.title || t('newNotification'), {
+            var note = new window.Notification(title, {
                 body: body,
                 tag:  'notifier-bell',
                 icon: (window.CFG_GLPI && window.CFG_GLPI.root_doc)
@@ -400,6 +428,9 @@
     function buildBell() {
         var el = document.createElement('div');
         el.className = 'notifier-bell-wrap';
+        try { el.classList.toggle('is-compact', localStorage.getItem('notifier:density') === 'compact'); } catch (e) {}
+        var filters = { '': T.allTypes, Ticket: T.typeTicket, mention: T.mentions, Change: T.typeChange,
+            Problem: T.typeProblem, ProjectTask: T.typeProjectTask };
         el.innerHTML = ''
             + '<button type="button" class="notifier-bell-btn" aria-label="' + escapeHtml(T.notifications) + '"'
             +   ' title="' + escapeHtml(T.dragHint) + '" aria-haspopup="dialog" aria-expanded="false">'
@@ -426,6 +457,7 @@
             +         '</button>'
             +       '</div>'
             +     '</div>'
+            +     '<div class="notifier-tools">'
             +     '<div class="notifier-bell-search">'
             +       '<i class="fas fa-magnifying-glass" aria-hidden="true"></i>'
             +       '<input type="search" class="notifier-bell-search-input" autocomplete="off"'
@@ -436,14 +468,16 @@
             +         '<i class="fas fa-times" aria-hidden="true"></i>'
             +       '</button>'
             +     '</div>'
+            +     '<select class="notifier-filter" aria-label="' + escapeHtml(T.allTypes) + '">'
+            +       Object.keys(filters).map(function(key) {
+                        return '<option value="' + key + '">' + escapeHtml(filters[key]) + '</option>';
+                    }).join('')
+            +     '</select></div>'
             +     '<div class="notifier-bell-tabs" role="tablist">'
-            +       '<button type="button" class="notifier-bell-tab" data-tab="unread" role="tab" aria-selected="true">' + escapeHtml(T.tabUnread) + '</button>'
+            +       '<button type="button" class="notifier-bell-tab" data-tab="unread" role="tab" aria-selected="true">' + escapeHtml(T.tabUnread) + ' <span class="notifier-unread-count"></span></button>'
             +       '<button type="button" class="notifier-bell-tab" data-tab="all" role="tab" aria-selected="false">' + escapeHtml(T.tabAll) + '</button>'
             +       '<button type="button" class="notifier-bell-tab" data-tab="notes" role="tab" aria-selected="false">'
             +         escapeHtml(T.tabNotes) + ' <span class="notifier-bell-tab-count" hidden>0</span>'
-            +       '</button>'
-            +       '<button type="button" class="notifier-bell-markall">'
-            +         '<i class="fas fa-check-double" aria-hidden="true"></i> ' + escapeHtml(T.markAllRead)
             +       '</button>'
             +     '</div>'
             +   '</div>'
@@ -478,7 +512,9 @@
             +     '</div>'
             +     '<button type="button" class="notifier-bell-loadmore" hidden>' + escapeHtml(T.loadMore) + '</button>'
             +   '</div>'
+            +   '<div class="notifier-status" role="status" hidden></div>'
             +   '<div class="notifier-bell-panel-footer">'
+            +     '<button type="button" class="notifier-bell-markall"></button>'
             +     '<button type="button" class="notifier-bell-settings" title="' + escapeHtml(T.settings) + '">'
             +       '<i class="fas fa-cog" aria-hidden="true"></i> ' + escapeHtml(T.settings)
             +     '</button>'
@@ -662,7 +698,6 @@
         return order.map(function(k) { return byKey[k]; });
     }
 
-    // Group actions need every matching event, not just the tab-filtered ones.
     function eventsForKey(key) {
         var sep = key.indexOf(':');
         if (sep < 0) return [];
@@ -717,6 +752,7 @@
 
         // Only overdue tasks get a number. A pending one is a list entry,
         // not an alert, and a badge on it reads as "act on this now".
+        bell.querySelector('.notifier-unread-count').textContent = state.unreadGroups || '';
         var tabCount = bell.querySelector('.notifier-bell-tab-count');
         if (tabCount) {
             tabCount.textContent = String(state.notesDue);
@@ -724,22 +760,25 @@
         }
 
         var clearBtn = bell.querySelector('.notifier-bell-search-clear');
-        if (clearBtn) clearBtn.hidden = state.search === '';
+        if (clearBtn) clearBtn.hidden = !bell.querySelector('.notifier-bell-search-input').value;
 
         var notesPane = bell.querySelector('.notifier-notes');
         var isNotes   = state.tab === 'notes';
 
         // The search box and "mark all" only mean anything for the feed.
-        var searchBox = bell.querySelector('.notifier-bell-search');
+        var searchBox = bell.querySelector('.notifier-tools');
         var markAll   = bell.querySelector('.notifier-bell-markall');
         if (searchBox) searchBox.hidden = isNotes;
-        if (markAll)   markAll.hidden = isNotes;
+        markAll.hidden = isNotes || !state.unreadGroups || !state.total
+            || (state.loaded >= state.total && !state.items.some(function(item) { return !item.is_read; }));
+        markAll.textContent = state.search || state.type ? T.matching : T.markAllRead;
         if (notesPane) notesPane.hidden = !isNotes;
 
         var list  = bell.querySelector('.notifier-bell-list');
         var empty = bell.querySelector('.notifier-bell-empty');
 
         if (isNotes) {
+            closeSnoozeMenu();
             list.hidden  = true;
             empty.hidden = true;
             var loadMoreEl = bell.querySelector('.notifier-bell-loadmore');
@@ -750,30 +789,83 @@
         }
 
         list.hidden = false;
-        list.innerHTML = '';
-
         var items = visibleItems();
         if (!items.length) {
+            list.replaceChildren();
             empty.hidden = false;
+            empty.querySelector('.notifier-bell-empty-art').hidden = state.loading;
             empty.querySelector('.notifier-bell-empty-title').textContent =
-                state.search ? T.noResults : T.noNotifications;
+                state.loading ? T.loading : state.type ? T.filterEmpty : state.search ? T.noResults : T.noNotifications;
             empty.querySelector('.notifier-bell-empty-hint').textContent =
-                state.search ? T.noResultsHint : T.noNotificationsHint;
+                state.loading ? '' : state.type ? T.filterHint : state.search ? T.noResultsHint : T.noNotificationsHint;
         } else {
             empty.hidden = true;
-            groupItems(items).forEach(function(group) {
-                list.appendChild(buildGroupNode(group));
-            });
+            renderGroups(list, groupItems(items));
         }
 
         var loadMore = bell.querySelector('.notifier-bell-loadmore');
         if (loadMore) {
-            loadMore.hidden = state.loaded >= state.total;
+            loadMore.hidden = state.loaded >= state.total || state.loaded > 5000;
             loadMore.disabled = state.loading;
             loadMore.textContent = state.loading ? T.loading : T.loadMore;
         }
 
         syncDocumentTitle();
+    }
+
+    function renderGroups(list, groups) {
+        var today = new Date();
+        today.setHours(0, 0, 0, 0);
+        var yesterday = new Date(today);
+        yesterday.setDate(today.getDate() - 1);
+        var previous = '';
+        var rows = new Map();
+        var index = 0;
+        var active = document.activeElement;
+        var focused = list.contains(active) && active.closest('.notifier-bell-group');
+        var scroll = list.scrollTop;
+
+        Array.from(list.children).forEach(function(row) { rows.set(row.dataset.key, row); });
+
+        function place(row) {
+            var next = list.children[index++];
+            if (next !== row) list.insertBefore(row, next || null);
+        }
+
+        groups.forEach(function(group) {
+            var time = group.events[0].created_ts * 1000;
+            var day = time >= today ? 'today' : time >= yesterday ? 'yesterday' : 'earlier';
+            if (day !== previous) {
+                var heading = rows.get(day) || document.createElement('li');
+                heading.className = 'notifier-day';
+                heading.dataset.key = day;
+                heading.textContent = T[day];
+                place(heading);
+                previous = day;
+            }
+
+            var row = rows.get(group.key);
+            var signature = JSON.stringify([group.events, state.expanded.has(group.key), hasOpenNoteFor(group)]);
+            if (!row || row.signature !== signature) {
+                var next = buildGroupNode(group);
+                var qa = row && row.querySelector('.notifier-qa');
+                if (qa && next.querySelector('.notifier-qa')) next.querySelector('.notifier-qa').replaceWith(qa);
+                next.signature = signature;
+                row = next;
+            }
+            row.querySelector('.notifier-time').textContent = timeAgo(group.events[0].created_ts);
+            row.querySelectorAll('.notifier-bell-sub-item .notifier-bell-item-meta').forEach(function(meta, i) {
+                meta.textContent = timeAgo(group.events[i].created_ts);
+            });
+            place(row);
+        });
+        while (list.children.length > index) list.lastChild.remove();
+        if (focused && document.activeElement !== active) {
+            var current = Array.from(list.children).find(function(row) { return row.dataset.key === focused.dataset.key; });
+            var target = active.isConnected ? active : current && current.querySelector('.' + active.classList[0]);
+            if (target) target.focus({ preventScroll: true });
+        }
+        list.scrollTop = scroll;
     }
 
     // ------------------------------------------------------------------ notes
@@ -790,6 +882,9 @@
         var empty = bell.querySelector('.notifier-notes-empty');
         if (!list) return;
 
+        var signature = JSON.stringify([state.notes, Math.floor(Date.now() / 60000)]);
+        if (list.signature === signature) return;
+        list.signature = signature;
         list.innerHTML = '';
 
         if (!state.notes.length) {
@@ -872,7 +967,16 @@
             if (desktopAllowed()) {
                 try {
                     var popup = new window.Notification(T.noteReminder, { body: note.content, tag: 'notifier-note-' + note.id });
-                    popup.onclick = function() { window.focus(); popup.close(); };
+                    popup.onclick = function() {
+                        window.focus();
+                        if (note.url && isSameOrigin(note.url)) window.location.href = note.url;
+                        else {
+                            state.tab = 'notes';
+                            openPanel(wrap());
+                            render();
+                        }
+                        popup.close();
+                    };
                 } catch (e) { /* the in-page list still shows it */ }
             }
             playChime();
@@ -900,21 +1004,25 @@
                 state.notes    = resp.notes;
                 state.notesDue = resp.due || 0;
             }
+            notify(T.remindAdded);
             if (input) input.value = '';
             if (when)  when.value = '';
             render();
             if (input) input.focus();
         }).catch(function(err) {
-            if (window.console) console.error('[notifier] add note failed:', err);
+            notify(T.actionFailed);
         });
     }
 
     function setNoteWhen(bell, date) {
         var when = bell.querySelector('.notifier-notes-when');
         if (!when) return;
-        // datetime-local wants a local-time string, not an ISO instant.
+        when.value = localTime(date);
+    }
+
+    function localTime(date) {
         var pad = function(n) { return String(n).padStart(2, '0'); };
-        when.value = date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate())
+        return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate())
             + 'T' + pad(date.getHours()) + ':' + pad(date.getMinutes());
     }
 
@@ -938,7 +1046,7 @@
             + (groupUnread ? ' is-unread' : ' is-read');
 
         var summary = actorSummary(group.events);
-        var meta    = escapeHtml(timeAgo(primary.created_ts));
+        var meta    = '<span class="notifier-time"></span>';
         if (batched) {
             meta += ' <span class="notifier-bell-group-meta-count">· '
                 + escapeHtml(t('groupedUpdates', { n: group.events.length })) + '</span>';
@@ -960,9 +1068,12 @@
             +   '</div>'
             + '</div>'
             + '<div class="notifier-bell-item-actions">'
-            +   (batched ? expandButtonHtml(isExpanded) : '')
+            +   (batched || (CFG.quick_actions_enabled && CFG.statuses[group.itemtype]) ? expandButtonHtml(isExpanded) : '')
+            +   '<button type="button" class="notifier-more" aria-expanded="false" aria-label="' + escapeHtml(T.more) + '">•••</button>'
+            +   '<span class="notifier-secondary">'
             +   remindButtonHtml(group)
             +   (CFG.snooze_enabled && groupUnread ? snoozeButtonHtml() : '')
+            +   '</span>'
             +   toggleButtonHtml(groupUnread ? 'group-read' : 'group-unread', groupUnread)
             + '</div>';
         li.appendChild(header);
@@ -1031,7 +1142,7 @@
     function snoozeButtonHtml() {
         return '<button type="button" class="notifier-bell-snooze" data-action="snooze"'
             + ' title="' + escapeHtml(T.snooze) + '" aria-label="' + escapeHtml(T.snooze) + '"'
-            + ' aria-haspopup="menu">'
+            + ' aria-haspopup="dialog">'
             + '<i class="fas fa-clock" aria-hidden="true"></i></button>';
     }
 
@@ -1084,6 +1195,12 @@
             + '</div>'
             + '<div class="notifier-qa-feedback" hidden></div>';
 
+        var input = box.querySelector('.notifier-qa-input');
+        input.value = state.drafts.get(group.key) || '';
+        input.addEventListener('input', function() {
+            if (input.value) state.drafts.set(group.key, input.value);
+            else state.drafts.delete(group.key);
+        });
         return box;
     }
 
@@ -1136,6 +1253,45 @@
     function markRead(id)   { return call('markread.php', { id: id }); }
     function markUnread(id) { return call('markunread.php', { id: id }); }
 
+    var statusTimer;
+
+    function notify(message, ids) {
+        var status = wrap().querySelector('.notifier-status');
+        clearTimeout(statusTimer);
+        status.textContent = message;
+        status.hidden = false;
+        status.classList.toggle('is-error', message === T.actionFailed);
+        if (ids && ids.length) {
+            var undo = document.createElement('button');
+            undo.type = 'button';
+            undo.textContent = T.undo;
+            undo.onclick = function() {
+                undo.disabled = true;
+                var requests = [];
+                for (var i = 0; i < ids.length; i += 80) {
+                    requests.push(call('markunread.php', { ids: ids.slice(i, i + 80).join(',') }));
+                }
+                finishAction(Promise.all(requests), T.actionDone);
+            };
+            status.appendChild(undo);
+        }
+        statusTimer = setTimeout(function() { status.hidden = true; }, ids && ids.length ? 8000 : 3000);
+    }
+
+    function finishAction(request, message, ids, row) {
+        return request.then(function(result) {
+            notify(message, ids || result.changed);
+            if (row && row.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                return row.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateX(10px)' }], 150).finished;
+            }
+        }).catch(function() {
+            notify(T.actionFailed);
+        }).then(function() {
+            feedEtag = null;
+            return reload();
+        });
+    }
+
     function snoozeGroup(group, minutes) {
         return call('snooze.php', {
             itemtype: group.itemtype,
@@ -1152,35 +1308,64 @@
 
     // ------------------------------------------------------------------ snooze menu
 
+    function placeMenu(anchor, menu) {
+        var panel = anchor.closest('.notifier-bell-panel');
+        var y = anchor.getBoundingClientRect().bottom - panel.getBoundingClientRect().top + 4;
+        var more = anchor.closest('.notifier-bell-item-actions').querySelector('.notifier-more');
+        more.setAttribute('aria-expanded', 'false');
+        panel.appendChild(menu);
+        menu.style.top = Math.max(6, Math.min(y, panel.clientHeight - menu.offsetHeight - 8)) + 'px';
+        anchor.setAttribute('aria-expanded', 'true');
+        menu.querySelector('button').focus();
+    }
+
     function openSnoozeMenu(anchor, group) {
         closeSnoozeMenu();
 
         var menu = document.createElement('div');
         menu.className = 'notifier-snooze-menu';
-        menu.setAttribute('role', 'menu');
         menu.innerHTML = [
             { minutes: 60,  label: T.snooze1h },
             { minutes: 180, label: T.snooze3h },
             { minutes: minutesUntilTomorrowMorning(), label: T.snoozeTomorrow }
         ].map(function(option) {
-            return '<button type="button" role="menuitem" data-minutes="' + option.minutes + '">'
+            return '<button type="button" data-minutes="' + option.minutes + '">'
                 + escapeHtml(option.label) + '</button>';
         }).join('');
 
-        anchor.parentNode.appendChild(menu);
-        anchor.setAttribute('aria-expanded', 'true');
+        menu.setAttribute('role', 'dialog');
+        menu.setAttribute('aria-label', T.snooze);
+        var form = document.createElement('form');
+        form.innerHTML = '<label>' + escapeHtml(T.customTime) + '<input type="datetime-local" required></label>'
+            + '<button type="submit">' + escapeHtml(T.snooze) + '</button>';
+        var input = form.querySelector('input');
+        input.min = localTime(new Date(Date.now() + 60000));
+        input.max = localTime(new Date(Date.now() + 604800000));
+        form.onsubmit = function(e) {
+            e.preventDefault();
+            var minutes = Math.ceil((new Date(input.value).getTime() - Date.now()) / 60000);
+            if (!(minutes >= 1 && minutes <= 10080)) {
+                input.min = localTime(new Date(Date.now() + 60000));
+                input.reportValidity();
+                return;
+            }
+            snooze(minutes);
+        };
+        menu.appendChild(form);
+        placeMenu(anchor, menu);
+
+        function snooze(minutes) {
+            closeSnoozeMenu();
+            finishAction(snoozeGroup(group, minutes), T.snoozed, null, anchor.closest('.notifier-bell-group'));
+        }
 
         menu.addEventListener('click', function(e) {
             var btn = e.target.closest('[data-minutes]');
             if (!btn) return;
             e.preventDefault();
             e.stopPropagation();
-            closeSnoozeMenu();
-            snoozeGroup(group, parseInt(btn.dataset.minutes, 10)).then(reload);
+            snooze(parseInt(btn.dataset.minutes, 10));
         });
-
-        var first = menu.querySelector('button');
-        if (first) first.focus();
     }
 
     function closeSnoozeMenu() {
@@ -1208,8 +1393,7 @@
                 + escapeHtml(option.label) + '</button>';
         }).join('');
 
-        anchor.parentNode.appendChild(menu);
-        anchor.setAttribute('aria-expanded', 'true');
+        placeMenu(anchor, menu);
 
         menu.addEventListener('click', function(e) {
             var btn = e.target.closest('[data-remind]');
@@ -1219,9 +1403,6 @@
             closeSnoozeMenu();
             createReminder(group, parseInt(btn.dataset.remind, 10));
         });
-
-        var first = menu.querySelector('button');
-        if (first) first.focus();
     }
 
     function createReminder(group, remindTs) {
@@ -1239,14 +1420,14 @@
                 state.notesDue = resp.due || 0;
             }
             render();
+            notify(T.remindAdded);
             flashRemindButton(group.key, true);
         }).catch(function(err) {
-            if (window.console) console.error('[notifier] create reminder failed:', err);
+            notify(T.actionFailed);
             flashRemindButton(group.key, false);
         });
     }
 
-    // Painted after render(), which rebuilds the row.
     function flashRemindButton(key, ok) {
         var bell = wrap();
         if (!bell) return;
@@ -1294,7 +1475,11 @@
             if (!response.ok) throw new Error('failed');
             return response.json();
         }).then(function() {
-            showFeedback(feedback, T.actionDone, true);
+            if (action === 'followup' && (state.drafts.get(group.key) || '').trim() === extra.content) {
+                state.drafts.delete(group.key);
+                box.querySelector('.notifier-qa-input').value = '';
+            }
+            notify(T.actionDone);
             reload();
         }).catch(function(err) {
             var message = String(err && err.message) === 'forbidden' ? T.actionForbidden : T.actionFailed;
@@ -1323,13 +1508,17 @@
         overlay.hidden = true;
 
         var withEntity = !!CFG.entity_watch_enabled;
+        function cell(key, label) {
+            return key ? '<td data-label="' + escapeHtml(label) + '">' + switchHtml(key, label) + '</td>' : '<td></td>';
+        }
+
         var typeRows = PREF_TYPES.map(function(p) {
             return ''
                 + '<tr>'
                 +   '<th scope="row">' + escapeHtml(T[p.typeLabelKey] || p.slug) + '</th>'
-                +   '<td>' + switchHtml(p.direct, T.colDirect) + '</td>'
-                +   '<td>' + switchHtml(p.group, T.colGroup) + '</td>'
-                +   (withEntity ? '<td>' + (p.entity ? switchHtml(p.entity, T.colEntity) : '') + '</td>' : '')
+                +   cell(p.direct, T.colDirect)
+                +   cell(p.group, T.colGroup)
+                +   (withEntity ? cell(p.entity, T.colEntity) : '')
                 + '</tr>';
         }).join('');
 
@@ -1353,6 +1542,15 @@
             +     '</button>'
             +   '</div>'
             +   '<div class="notifier-modal-body">'
+            +     '<label class="notifier-density">' + escapeHtml(T.density)
+            +       '<select><option value="comfortable">' + escapeHtml(T.comfortable) + '</option>'
+            +       '<option value="compact">' + escapeHtml(T.compact) + '</option></select>'
+            +     '</label><p class="notifier-pref-sub">' + escapeHtml(T.densityHint) + '</p>'
+            +     '<div class="notifier-pref-event">'
+            +       '<span class="notifier-pref-event-label">' + escapeHtml(T.readOnOpen)
+            +         '<small>' + escapeHtml(T.readOnOpenHint) + '</small></span>'
+            +       switchHtml('read_on_open', T.readOnOpen)
+            +     '</div>'
             +     '<p class="notifier-modal-intro">' + escapeHtml(T.preferencesIntro) + '</p>'
 
             +     '<h4 class="notifier-pref-heading">' + escapeHtml(T.sectionTypes) + '</h4>'
@@ -1498,16 +1696,19 @@
         var overlay = ensurePreferencesModal();
         overlay.hidden = false;
 
+        overlay.querySelector('.notifier-density select').value = wrap().classList.contains('is-compact') ? 'compact' : 'comfortable';
         applyPrefsToModal(overlay, state.prefs);
 
+        var edited = false;
+        overlay.onchange = function() { edited = true; };
         call('preferences.php').then(function(resp) {
+            if (edited || overlay.hidden) return;
             var prefs = (resp && resp.preferences) || {};
             state.prefs = prefs;
             applyPrefsToModal(overlay, prefs);
         }).catch(function() { /* keep whatever we already had */ });
 
-        var firstInput = overlay.querySelector('input[data-pref]');
-        if (firstInput) firstInput.focus();
+        overlay.querySelector('.notifier-density select').focus();
     }
 
     function applyPrefsToModal(overlay, prefs) {
@@ -1540,6 +1741,10 @@
         call('preferences.php', params).then(function(resp) {
             if (resp && resp.preferences) state.prefs = resp.preferences;
 
+            var density = overlay.querySelector('.notifier-density select').value;
+            wrap().classList.toggle('is-compact', density === 'compact');
+            try { localStorage.setItem('notifier:density', density); } catch (e) {}
+            feedEtag = null;
             var toast = overlay.querySelector('.notifier-modal-toast');
             if (toast) {
                 toast.hidden = false;
@@ -1547,10 +1752,9 @@
             }
             setTimeout(function() { closePreferences(overlay); }, 900);
 
-            // The filter runs server-side; the feed is stale as of now.
             reload();
         }).catch(function(err) {
-            if (window.console) console.error('[notifier] save preferences failed:', err);
+            showWarning(overlay.querySelector('.notifier-modal-warning'), T.actionFailed);
         }).then(function() {
             saveBtn.disabled = false;
         });
@@ -1637,13 +1841,38 @@
             });
         }
 
+        var narrow = window.matchMedia('(max-width: 420px)');
+        function updatePlaceholder() {
+            search.placeholder = narrow.matches ? T.search : T.searchPlaceholder;
+        }
+        updatePlaceholder();
+        narrow.addEventListener('change', updatePlaceholder);
+
+        var filter = bell.querySelector('.notifier-filter');
+        filter.addEventListener('change', function() {
+            state.type = filter.value;
+            resetFeed();
+        });
+
+        function resetFeed() {
+            closeSnoozeMenu();
+            state.items = [];
+            state.total = state.loaded = 0;
+            list.scrollTop = 0;
+            feedEtag = null;
+            reload();
+            render();
+        }
+
         bell.querySelectorAll('.notifier-bell-tab').forEach(function(tab) {
             tab.addEventListener('click', function(e) {
                 e.preventDefault();
                 e.stopPropagation();
+                if (state.tab === tab.dataset.tab) return;
                 state.tab = tab.dataset.tab;
                 saveTab(state.tab);
-                render();
+                if (state.tab === 'notes') render();
+                else resetFeed();
             });
         });
 
@@ -1652,6 +1881,17 @@
                 e.preventDefault();
                 e.stopPropagation();
                 openPreferences();
+            });
+        }
+
+        if (markAll) {
+            markAll.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (markAll.disabled || search.value.trim() !== state.search) return;
+                markAll.disabled = true;
+                finishAction(call('markallread.php', { q: state.search, type: state.type }), T.marked)
+                    .then(function() { markAll.disabled = false; });
             });
         }
 
@@ -1666,18 +1906,21 @@
         if (search) {
             var debounce = null;
             search.addEventListener('input', function() {
+                markAll.hidden = true;
+                clear.hidden = !search.value;
                 clearTimeout(debounce);
                 debounce = setTimeout(function() {
                     state.search = search.value.trim();
-                    reload();
+                    resetFeed();
                 }, SEARCH_DEBOUNCE);
             });
             search.addEventListener('keydown', function(e) {
                 if (e.key === 'Escape' && search.value) {
                     e.stopPropagation();
                     search.value = '';
+                    clearTimeout(debounce);
                     state.search = '';
-                    reload();
+                    resetFeed();
                 }
             });
         }
@@ -1687,8 +1930,9 @@
                 e.preventDefault();
                 e.stopPropagation();
                 if (search) search.value = '';
+                clearTimeout(debounce);
                 state.search = '';
-                reload();
+                resetFeed();
                 if (search) search.focus();
             });
         }
@@ -1703,10 +1947,30 @@
 
         panel.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') {
+                if (bell.querySelector('.notifier-snooze-menu')) {
+                    var anchor = bell.querySelector('.notifier-secondary [aria-expanded="true"]');
+                    closeSnoozeMenu();
+                    if (anchor) {
+                        var more = anchor.closest('.notifier-bell-item-actions').querySelector('.notifier-more');
+                        (more.offsetWidth ? more : anchor).focus();
+                    }
+                    return;
+                }
                 closePanel(bell);
                 btn.focus();
                 return;
             }
+            if (e.target.closest('input, select, textarea, .notifier-snooze-menu')) return;
+            if (e.target.matches('.notifier-bell-tab') && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+                e.preventDefault();
+                var tabs = Array.from(bell.querySelectorAll('.notifier-bell-tab'));
+                var step = e.key === 'ArrowRight' ? 1 : -1;
+                var tab = tabs[(tabs.indexOf(e.target) + step + tabs.length) % tabs.length];
+                tab.focus();
+                tab.click();
+                return;
+            }
+            if (state.tab === 'notes') return;
             if (e.key === 'ArrowDown') { e.preventDefault(); moveFocus(list, 1); }
             if (e.key === 'ArrowUp')   { e.preventDefault(); moveFocus(list, -1); }
         });
@@ -1770,8 +2034,9 @@
                         state.notesDue = resp.due || 0;
                     }
                     render();
+                    notify(T.actionDone);
                 }).catch(function(err) {
-                    if (window.console) console.error('[notifier] note action failed:', err);
+                    notify(T.actionFailed);
                 });
             });
         }
@@ -1795,11 +2060,13 @@
             if (subToggle) {
                 e.preventDefault();
                 var op = subToggle.dataset.action === 'unread' ? markUnread : markRead;
-                op(subId).then(reload);
+                var read = op === markRead;
+                finishAction(op(subId), read ? T.marked : T.actionDone, read ? [subId] : null,
+                    read && state.tab === 'unread' ? subLi : null);
                 return;
             }
 
-            navigateTo(subLi.dataset.url, [markRead(subId)]);
+            navigateTo(subLi.dataset.url, [subId]);
             return;
         }
 
@@ -1816,9 +2083,20 @@
             title:    known.length ? known[0].title : ''
         };
 
+        var more = e.target.closest('.notifier-more');
+        if (more) {
+            var opened = more.getAttribute('aria-expanded') === 'true';
+            closeSnoozeMenu();
+            document.querySelectorAll('.notifier-more[aria-expanded="true"]').forEach(function(btn) {
+                btn.setAttribute('aria-expanded', 'false');
+            });
+            more.setAttribute('aria-expanded', String(!opened));
+            if (!opened) more.nextElementSibling.scrollIntoView({ block: 'nearest' });
+            return;
+        }
+
         var qaBox = e.target.closest('.notifier-qa');
         if (qaBox) {
-            e.preventDefault();
             e.stopPropagation();
             handleQuickAction(e, qaBox, group);
             return;
@@ -1828,9 +2106,18 @@
         if (expandBtn) {
             e.preventDefault();
             e.stopPropagation();
-            if (state.expanded.has(key)) state.expanded.delete(key);
-            else                         state.expanded.add(key);
-            render();
+            var drawer = groupLi.querySelector('.notifier-bell-drawer');
+            if (drawer && drawer.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                expandBtn.disabled = true;
+                drawer.animate([{ opacity: 1 }, { opacity: 0 }], 120).onfinish = function() {
+                    state.expanded.delete(key);
+                    render();
+                };
+            } else {
+                if (state.expanded.has(key)) state.expanded.delete(key);
+                else state.expanded.add(key);
+                render();
+            }
             return;
         }
 
@@ -1860,29 +2147,26 @@
             if (!events.length) return;
 
             var wantRead = toggleBtn.dataset.action === 'group-read';
-            var ops = events
+            var changed = events
                 .filter(function(ev) { return wantRead ? !ev.is_read : ev.is_read; })
-                .map(function(ev) { return wantRead ? markRead(ev.id) : markUnread(ev.id); });
-
-            Promise.all(ops).then(reload);
+                .map(function(ev) { return ev.id; });
+            finishAction(Promise.all(changed.map(wantRead ? markRead : markUnread)),
+                wantRead ? T.marked : T.actionDone, wantRead ? changed : null,
+                wantRead && state.tab === 'unread' ? groupLi : null);
             return;
         }
 
-        // Open-redirect guard: `url` is an unconstrained VARCHAR, so refuse
-        // off-origin even though getFormURLWithID() never produces one.
-        var unreadOps = eventsForKey(key)
-            .filter(function(ev) { return !ev.is_read; })
-            .map(function(ev) { return markRead(ev.id); });
-
-        navigateTo(groupLi.dataset.url, unreadOps);
+        var unreadIds = known.filter(function(ev) { return !ev.is_read; })
+            .map(function(ev) { return ev.id; });
+        navigateTo(groupLi.dataset.url, unreadIds);
     }
 
-    function navigateTo(url, pending) {
-        if (url && isSameOrigin(url)) {
-            Promise.all(pending).then(function() { window.location.href = url; });
-        } else {
-            Promise.all(pending).then(reload);
-        }
+    function navigateTo(url, ids) {
+        if (!url || !isSameOrigin(url)) return;
+        var pending = Number(state.prefs.read_on_open) === 0 ? [] : ids.map(function(id) {
+            return call('markread.php', { id: id, on_open: 1 });
+        });
+        Promise.allSettled(pending).then(function() { window.location.href = url; });
     }
 
     function handleQuickAction(e, box, group) {
@@ -1904,9 +2188,7 @@
                 if (input) input.focus();
                 return;
             }
-            runQuickAction(box, group, 'followup', { content: text }).then(function() {
-                if (input) input.value = '';
-            });
+            runQuickAction(box, group, 'followup', { content: text });
         }
     }
 
@@ -1929,6 +2211,11 @@
     });
 
     document.addEventListener('click', function(e) {
+        if (!e.target.closest('.notifier-more, .notifier-secondary, .notifier-snooze-menu')) {
+            document.querySelectorAll('.notifier-more[aria-expanded="true"]').forEach(function(btn) {
+                btn.setAttribute('aria-expanded', 'false');
+            });
+        }
         if (
             !e.target.closest('.notifier-snooze-menu')
             && !e.target.closest('.notifier-bell-snooze')
@@ -1940,91 +2227,79 @@
 
     // ------------------------------------------------------------------ polling
 
-    // Keyed on what goes over the wire: deriving it from the loaded count
-    // would change between request and response, so the ETag never matched.
-    function feedKeyFor(limit, offset, search) {
-        return search + '|' + limit + '|' + offset;
+    function feedParams() {
+        return { q: state.search, type: state.type, unread: state.tab === 'unread' ? 1 : 0 };
     }
 
     function fetchFeed(offset, limit, replace) {
-        var params  = { limit: limit, offset: offset };
-        if (state.search) params.q = state.search;
-
+        var params = feedParams();
+        var filter = JSON.stringify(params);
+        var key = filter + '|' + limit;
         var headers = {};
-        var key     = feedKeyFor(limit, offset, state.search);
-        // Only replay the ETag for the exact request that produced it.
         if (replace && feedEtag && feedKey === key) headers['If-None-Match'] = feedEtag;
 
         state.loading = true;
-        var wasOffline = state.offline;
+        if (!replace) render();
 
-        return request('list.php', params, headers).then(function(response) {
-            failedPolls   = 0;
-            state.offline = false;
+        return request('list.php', Object.assign(params, { limit: limit, offset: offset }), headers)
+            .then(function(response) {
+                if (filter !== JSON.stringify(feedParams())) return;
+                if (response.status === 304) {
+                    idleFactor = Math.min(idleFactor * 1.5, MAX_IDLE_FACTOR);
+                    failedPolls = 0;
+                    state.offline = false;
+                    return;
+                }
+                return readJson(response).then(async function(data) {
+                    var target = Math.min(state.loaded, data.total);
+                    while (replace && data.items.length >= 100 && data.items.length < target) {
+                        if (filter !== JSON.stringify(feedParams())) return;
+                        var page = await request('list.php', Object.assign({}, params, {
+                            offset: data.items.length, limit: Math.min(100, target - data.items.length)
+                        })).then(readJson);
+                        if (!page.items.length) break;
+                        data.items = data.items.concat(page.items);
+                    }
+                    if (filter !== JSON.stringify(feedParams())) return;
+                    failedPolls = 0;
+                    state.offline = false;
+                    idleFactor = 1;
+                    if (replace) {
+                        feedEtag = response.headers.get('ETag');
+                        feedKey = key;
+                    }
+                    state.unread = data.unread || 0;
+                    state.unreadGroups = data.unread_groups || 0;
+                    state.total = data.total || 0;
+                    if (data.notes) state.notes = data.notes;
 
-            if (response.status === 304) {
-                idleFactor = Math.min(idleFactor * 1.5, MAX_IDLE_FACTOR);
-                // Only the reconnected state is worth repainting.
-                if (wasOffline) render();
-                return null;
-            }
-            if (!response.ok) throw new Error('HTTP ' + response.status);
-
-            if (replace) {
-                feedEtag = response.headers.get('ETag');
-                feedKey  = key;
-            }
-
-            return response.json();
-        }).then(function(data) {
-            if (!data) return;
-
-            idleFactor = 1;
-
-            state.unread       = data.unread || 0;
-            state.unreadGroups = data.unread_groups || 0;
-            state.total        = data.total || 0;
-
-            if (data.notes) {
-                state.notes    = data.notes;
-                state.notesDue = data.notes_due || 0;
-            }
-
-            var incoming = data.items || [];
-            if (replace) {
-                state.items  = incoming;
-                state.loaded = incoming.length;
-            } else {
-                state.items  = state.items.concat(incoming);
-                state.loaded = state.items.length;
-            }
-
-            announceArrivals(state.items);
-            announceDueNotes();
-            render();
-        }).catch(function() {
-            failedPolls  += 1;
-            state.offline = failedPolls >= 2;
-            idleFactor = Math.min(idleFactor * 2, MAX_IDLE_FACTOR);
-            render();
-        }).then(function() {
-            state.loading = false;
-        });
+                    var incoming = data.items || [];
+                    state.items = replace ? incoming : state.items.concat(incoming);
+                    state.loaded = state.items.length;
+                    if (!incoming.length) state.total = state.loaded;
+                    if (replace) announceArrivals(data.arrivals || incoming);
+                    announceDueNotes();
+                });
+            }).catch(function() {
+                failedPolls += 1;
+                state.offline = failedPolls >= 2;
+                idleFactor = Math.min(idleFactor * 2, MAX_IDLE_FACTOR);
+                if (!replace || !state.loaded) notify(T.actionFailed);
+            });
     }
 
-    function reload() {
-        // Collapse concurrent callers, but remember the ask so a mark-read
-        // is never dropped because a poll was running.
+    function reload(append) {
         if (pollInFlight) {
             reloadQueued = true;
             return Promise.resolve();
         }
         pollInFlight = true;
-
-        // Re-request what is on screen so the list cannot shrink underfoot.
-        var limit = Math.max(CFG.list_limit, state.loaded || 0);
-        return fetchFeed(0, Math.min(limit, 100), true).then(function() {
+        var more = append === true;
+        var limit = more ? CFG.list_limit : Math.min(Math.max(CFG.list_limit, state.loaded), 100);
+        return fetchFeed(more ? state.loaded : 0, limit, !more).finally(function() {
             pollInFlight = false;
+            state.loading = false;
+            render();
             if (reloadQueued) {
                 reloadQueued = false;
                 return reload();
@@ -2033,9 +2308,8 @@
     }
 
     function loadNextPage() {
-        if (state.loading || state.loaded >= state.total) return;
-        render();
-        fetchFeed(state.loaded, CFG.list_limit, false).then(render);
+        if (state.loading || state.loaded >= state.total || state.loaded > 5000) return;
+        reload(true);
     }
 
     function schedulePoll() {
@@ -2082,6 +2356,17 @@
         }
         if (data.preferences) state.prefs = data.preferences;
         if (data.events) EVENTS = data.events;
+        applyBellColor(CFG.bell_color);
+    }
+
+    function applyBellColor(hex) {
+        var m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || '');
+        if (!m) return;
+        var rgb = [m[1], m[2], m[3]].map(function(h) { return parseInt(h, 16); }).join(', ');
+        var style = document.createElement('style');
+        style.textContent = '.notifier-bell-wrap.notifier-bell-wrap, .notifier-modal-overlay.notifier-modal-overlay, .notifier-grid-overlay.notifier-grid-overlay {'
+            + '--notifier-primary: ' + hex + '; --notifier-primary-rgb: ' + rgb + '; }';
+        document.head.appendChild(style);
     }
 
     function boot() {

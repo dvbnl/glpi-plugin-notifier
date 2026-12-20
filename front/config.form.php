@@ -3,6 +3,7 @@
 // Notifier — instance-wide settings. Reachable from Setup > Plugins.
 
 use GlpiPlugin\Notifier\Config as NotifierConfig;
+use GlpiPlugin\Notifier\EntityDefaults;
 
 if (!defined('GLPI_ROOT')) {
     include(dirname(__DIR__, 3) . '/inc/includes.php');
@@ -19,7 +20,17 @@ if (isset($_POST['update'])) {
     }
 
     NotifierConfig::save($_POST);
+    EntityDefaults::save(is_array($_POST['profile_default'] ?? null) ? $_POST['profile_default'] : []);
     Session::addMessageAfterRedirect(__('Settings saved', 'notifier'), false, INFO);
+
+    if (!empty($_POST['apply_entity_defaults'])) {
+        $count = EntityDefaults::applyToExistingUsers();
+        Session::addMessageAfterRedirect(
+            sprintf(__('Entity watch defaults applied to %d users', 'notifier'), $count),
+            false,
+            INFO
+        );
+    }
     Html::back();
 }
 

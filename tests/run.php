@@ -14,6 +14,7 @@ require __DIR__ . '/bootstrap.php';
 
 use GlpiPlugin\Notifier\Config as NotifierConfig;
 use GlpiPlugin\Notifier\Endpoint;
+use GlpiPlugin\Notifier\EntityDefaults;
 use GlpiPlugin\Notifier\Mention;
 use GlpiPlugin\Notifier\Note;
 use GlpiPlugin\Notifier\Notification;
@@ -236,6 +237,7 @@ foreach ($slugs as $slug) {
 check('event preferences default to on', $defaults['notify_event_mention'], 1);
 check('desktop notifications are opt-in', $defaults['desktop_enabled'], 0);
 check('sound is opt-in', $defaults['sound_enabled'], 0);
+check('opening an item marks it read by default', $defaults['read_on_open'], 1);
 check('entity channel is opt-in', $defaults['notify_ticket_entity'], 0);
 checkTrue('project tasks have no entity channel', !isset($defaults['notify_projecttask_entity']));
 
@@ -247,6 +249,26 @@ checkTrue(
 );
 checkTrue('default filter leaves project tasks alone', !str_contains($filter, 'ProjectTask'));
 checkTrue('mentions escape the channel filter', str_contains($filter, "NOT IN ('mention', 'deadline')"));
+
+$table = Notification::getTable();
+Notification::getForUser(1, 25, 0, 'VPN', 'mention', true);
+$where = end($DB->queries)['WHERE'];
+check('mentions use the event', $where[$table . '.event'], 'mention');
+check('unread filters before paging', $where[$table . '.is_read'], 0);
+check('feed keeps the entity scope', $where[2][$table . '.entities_id'] ?? null, 7);
+Notification::countVisible(1, 'VPN', 'mention', true);
+check('count and list share criteria', serialize(end($DB->queries)['WHERE']), serialize($where));
+Notification::countVisible(1, '', 'Change');
+check('type filter matches changes', end($DB->queries)['WHERE'][$table . '.itemtype'], 'Change');
+$DB->fixtures[$table] = [['id' => 4], ['id' => 9]];
+$changed = [];
+checkTrue('mark filtered results', Notification::markAllRead(1, 'VPN', 'mention', $changed));
+check('bulk action uses the same filter', serialize(end($DB->queries)['WHERE']), serialize($where));
+check('undo snapshot', $changed, [4, 9]);
+Notification::setManyRead(1, $changed, false);
+check('undo stays scoped to owner and snapshot', end($DB->updates)['where'], ['users_id' => 1, 'id' => [4, 9], 'is_read' => 1]);
+check('empty undo rejected', Notification::setManyRead(1, [], false), false);
+unset($DB->fixtures[$table]);
 
 $watchers = new ReflectionMethod(Notification::class, 'collectEntityWatchers');
 
@@ -261,13 +283,93 @@ check('entity watch ignores project tasks', $watchers->invoke(null, 'ProjectTask
 
 $DB->tables[]  = 'glpi_plugin_notifier_preferences';
 $DB->fields[]  = 'glpi_plugin_notifier_preferences.notify_ticket_entity';
-$DB->fixtures['glpi_plugin_notifier_preferences'] = [['users_id' => 5], ['users_id' => 0]];
+$DB->fixtures['glpi_profiles_users'] = [['users_id' => 5], ['users_id' => 0]];
 $DB->queries   = [];
 check('entity watchers come back on the entity channel', $watchers->invoke(null, 'Ticket', 3), [5 => 'entity']);
 $where = $DB->queries[0]['WHERE'] ?? [];
 check('entity watch requires the ticket right', $where['glpi_profilerights.name'] ?? null, 'ticket');
-check('entity watch scopes to the item entity', $where['glpi_profiles_users.entities_id'] ?? null, 3);
-unset($DB->fixtures['glpi_plugin_notifier_preferences']);
+check(
+    'entity watch scopes to the item entity',
+    $where[1]['AND'][0]['glpi_profiles_users.entities_id'] ?? null,
+    3
+);
+check(
+    'entity watch without admin defaults needs the user opt-in',
+    $where[2]['AND'][0] ?? null,
+    ['glpi_plugin_notifier_preferences.notify_ticket_entity' => 1]
+);
+unset($DB->fixtures['glpi_profiles_users']);
+
+$prefTable = 'glpi_plugin_notifier_preferences';
+$DB->fields[] = $prefTable . '.read_on_open';
+$DB->fixtures[$prefTable] = [['users_id' => Session::$userId]];
+$ticket = new Ticket();
+$ticket->fields['id'] = 42;
+Notification::flushPreferencesCache();
+$before = count($DB->updates);
+Notification::markItemAsSeen(['item' => $ticket]);
+check('legacy preferences keep automatic reads', count($DB->updates), $before + 1);
+Notification::savePreferences(Session::$userId, ['read_on_open' => '0']);
+check('persists the opt-out', end($DB->updates)['set']['read_on_open'], 0);
+$DB->fixtures[$prefTable][0]['read_on_open'] = 0;
+$before = count($DB->updates);
+Notification::markItemAsSeen(['item' => $ticket]);
+Notification::markRead(42, Session::$userId, true);
+check('opening from a form or the bell respects the opt-out', count($DB->updates), $before);
+Notification::markRead(42, Session::$userId);
+check('manual reads still work', count($DB->updates), $before + 1);
+unset($DB->fixtures[$prefTable]);
+Notification::flushPreferencesCache();
+
+// ---------------------------------------------------------------- EntityDefaults
+
+group('EntityDefaults');
+
+Config::$store = ['plugin:notifier' => ['default_ticket_entity' => 1]];
+resetStatic(NotifierConfig::class, 'cache', null);
+resetStatic(EntityDefaults::class, 'overrides', null);
+
+$overrides = [
+    7 => ['notify_ticket_entity' => 0, 'notify_change_entity' => 1, 'notify_problem_entity' => EntityDefaults::INHERIT],
+];
+check('a profile without override inherits the global default', EntityDefaults::resolve('ticket', 3, $overrides), 1);
+check('a profile can switch a global default off', EntityDefaults::resolve('ticket', 7, $overrides), 0);
+check('a profile can switch a type on on its own', EntityDefaults::resolve('change', 7, $overrides), 1);
+check('inherit follows the global default', EntityDefaults::resolve('problem', 7, $overrides), 0);
+
+check(
+    'global default on reaches users without saved preferences',
+    EntityDefaults::watcherCriteria('ticket', 'glpi_plugin_notifier_preferences'),
+    ['OR' => [
+        ['glpi_plugin_notifier_preferences.notify_ticket_entity' => 1],
+        ['glpi_plugin_notifier_preferences.users_id' => null],
+    ]]
+);
+
+$DB->tables[] = EntityDefaults::TABLE;
+check(
+    'profile overrides decide for users without saved preferences',
+    EntityDefaults::watcherCriteria('change', 'glpi_plugin_notifier_preferences'),
+    ['OR' => [
+        ['glpi_plugin_notifier_preferences.notify_change_entity' => 1],
+        ['AND' => [
+            ['glpi_plugin_notifier_preferences.users_id' => null],
+            [EntityDefaults::TABLE . '.notify_change_entity' => 1],
+        ]],
+    ]]
+);
+
+$DB->fixtures['glpi_profiles_users'] = [['users_id' => 9, 'profiles_id' => 4]];
+resetStatic(Notification::class, 'prefsCache', []);
+$prefs = Notification::getPreferences(9);
+check('a user without saved preferences gets the admin default', $prefs['notify_ticket_entity'], 1);
+check('types the admin left off stay off', $prefs['notify_change_entity'], 0);
+unset($DB->fixtures['glpi_profiles_users']);
+$DB->tables = array_values(array_diff($DB->tables, [EntityDefaults::TABLE]));
+
+Config::$store = [];
+resetStatic(NotifierConfig::class, 'cache', null);
+resetStatic(Notification::class, 'prefsCache', []);
 
 // ---------------------------------------------------------------- Config
 
@@ -300,6 +402,26 @@ check(
     NotifierConfig::get('mentions_enabled'),
     0
 );
+
+check('the bell follows the theme by default', NotifierConfig::bellColor(), '');
+
+Config::$store = [];
+resetStatic(NotifierConfig::class, 'cache', null);
+NotifierConfig::save(['bell_color_custom' => 1, 'bell_color' => '#1E90FF']);
+resetStatic(NotifierConfig::class, 'cache', null);
+check('a custom bell colour is stored normalised', NotifierConfig::bellColor(), '#1e90ff');
+
+NotifierConfig::save(['bell_color_custom' => 1, 'bell_color' => 'red;}body{display:none']);
+resetStatic(NotifierConfig::class, 'cache', null);
+check('a bell colour that is not a hex code is dropped', NotifierConfig::bellColor(), '');
+
+NotifierConfig::save(['bell_color' => '#1e90ff']);
+resetStatic(NotifierConfig::class, 'cache', null);
+check('the colour only applies when the custom switch is on', NotifierConfig::bellColor(), '');
+
+Config::$store = ['plugin:notifier' => ['bell_color' => 'javascript:alert(1)']];
+resetStatic(NotifierConfig::class, 'cache', null);
+check('a hand-edited colour row cannot reach the page', NotifierConfig::bellColor(), '');
 
 Config::$store = ['plugin:notifier' => ['poll_interval' => 45]];
 resetStatic(NotifierConfig::class, 'cache', null);

@@ -145,6 +145,11 @@ class Session
     }
 }
 
+function getEntitiesRestrictCriteria(string $table, string $field): array
+{
+    return [$table . '.' . $field => 7];
+}
+
 function getAncestorsOf(string $table, $id): array
 {
     return [];
@@ -234,6 +239,7 @@ class FakeResult implements IteratorAggregate, Countable
 class FakeDB
 {
     public array $queries = [];
+    public array $updates = [];
     public array $rawQueries = [];
     public array $fixtures = [];
     public array $tables = [];
@@ -291,6 +297,7 @@ class FakeDB
 
     public function update(string $table, array $set, array $where): bool
     {
+        $this->updates[] = compact('table', 'set', 'where');
         $this->rawQueries[] = 'UPDATE ' . $table;
         return true;
     }

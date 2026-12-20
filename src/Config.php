@@ -30,6 +30,10 @@ class Config
             'entity_watch_enabled'  => 1,
             'deadline_enabled'      => 1,
             'deadline_lead_minutes' => 60,
+            'default_ticket_entity'  => 0,
+            'default_change_entity'  => 0,
+            'default_problem_entity' => 0,
+            'bell_color'            => '',
         ];
 
         foreach (Notification::getEventSlugs() as $slug) {
@@ -57,9 +61,12 @@ class Config
 
         $stored = GlpiConfig::getConfigurationValues(self::CONTEXT);
         foreach ($values as $key => $default) {
-            if (array_key_exists($key, $stored) && $stored[$key] !== null && $stored[$key] !== '') {
-                $values[$key] = self::clamp($key, (int)$stored[$key]);
+            if (!array_key_exists($key, $stored) || $stored[$key] === null || $stored[$key] === '') {
+                continue;
             }
+            $values[$key] = $key === 'bell_color'
+                ? self::color($stored[$key])
+                : self::clamp($key, (int)$stored[$key]);
         }
 
         return self::$cache = $values;
@@ -68,7 +75,19 @@ class Config
     public static function get(string $key): int
     {
         $all = self::getAll();
-        return $all[$key] ?? 0;
+        return (int)($all[$key] ?? 0);
+    }
+
+    /** '' means: follow the GLPI theme. */
+    public static function bellColor(): string
+    {
+        return (string)(self::getAll()['bell_color'] ?? '');
+    }
+
+    public static function color($value): string
+    {
+        $value = strtolower(trim((string)$value));
+        return preg_match('/^#[0-9a-f]{6}$/', $value) ? $value : '';
     }
 
     public static function isEventEnabled(string $slug): bool
@@ -89,7 +108,9 @@ class Config
     {
         $values = [];
         foreach (self::getDefaults() as $key => $default) {
-            if (isset(self::RANGES[$key])) {
+            if ($key === 'bell_color') {
+                $values[$key] = empty($input['bell_color_custom']) ? '' : self::color($input[$key] ?? '');
+            } elseif (isset(self::RANGES[$key])) {
                 $values[$key] = self::clamp($key, (int)($input[$key] ?? $default));
             } else {
                 $values[$key] = !empty($input[$key]) ? 1 : 0;
@@ -181,6 +202,8 @@ class Config
             __('On by default. Turn this off to limit the bell to the central (technician) interface.', 'notifier')
         );
 
+        self::colorRow($cfg['bell_color']);
+
         echo '<tr class="tab_bg_1"><th colspan="2">'
             . htmlescape(__('Features', 'notifier')) . '</th></tr>';
 
@@ -211,6 +234,8 @@ class Config
             $cfg['entity_watch_enabled'],
             __('Lets technicians opt in to a bell for every new ticket, change or problem created in an entity they have update rights in, even before anyone is assigned.', 'notifier')
         );
+
+        self::entityDefaultsRows($cfg);
 
         self::boolRow(
             'deadline_enabled',
@@ -251,6 +276,87 @@ class Config
         echo '</div></div>';
 
         Html::closeForm();
+    }
+
+    private static function colorRow(string $value): void
+    {
+        $custom = $value !== '';
+        echo '<tr class="tab_bg_1">';
+        echo '<td><label for="notifier-bell_color">' . htmlescape(__('Bell colour', 'notifier')) . '</label>';
+        echo '<div class="notifier-config-hint">'
+            . htmlescape(__('By default the bell follows the colour of the GLPI theme.', 'notifier')) . '</div>';
+        echo '</td>';
+        echo '<td><div class="d-flex align-items-center gap-2">'
+            . '<label class="form-check form-switch mb-0">'
+            . '<input type="checkbox" class="form-check-input" name="bell_color_custom" value="1"'
+            . ' aria-label="' . htmlescape(__('Use a custom colour', 'notifier')) . '"'
+            . ($custom ? ' checked' : '') . '>'
+            . '<span class="form-check-label">' . htmlescape(__('Use a custom colour', 'notifier')) . '</span></label>'
+            . '<input type="color" class="form-control form-control-color" id="notifier-bell_color" name="bell_color"'
+            . ' value="' . htmlescape($custom ? $value : '#206bc4') . '">'
+            . '</div></td>';
+        echo '</tr>';
+    }
+
+    private static function entityDefaultsRows(array $cfg): void
+    {
+        $types = [
+            'ticket'  => __('Tickets', 'notifier'),
+            'change'  => __('Changes', 'notifier'),
+            'problem' => __('Problems', 'notifier'),
+        ];
+
+        echo '<tr class="tab_bg_1"><td colspan="2">';
+        echo '<div class="fw-bold">' . htmlescape(__('Entity watch defaults', 'notifier')) . '</div>';
+        echo '<div class="notifier-config-hint mb-2">'
+            . htmlescape(__('Turn "New in my entities" on for everyone, or per profile. Users who never saved their own preferences get these values. Users can still change it themselves.', 'notifier'))
+            . '</div>';
+
+        echo '<table class="table table-sm notifier-config-defaults mb-2"><thead><tr><th></th>';
+        foreach ($types as $label) {
+            echo '<th class="text-center">' . htmlescape($label) . '</th>';
+        }
+        echo '</tr></thead><tbody>';
+
+        echo '<tr><td>' . htmlescape(__('All profiles', 'notifier')) . '</td>';
+        foreach (array_keys($types) as $type) {
+            $name = 'default_' . $type . '_entity';
+            echo '<td class="text-center"><label class="form-check form-switch d-inline-block mb-0">'
+                . '<input type="checkbox" class="form-check-input" name="' . htmlescape($name) . '" value="1"'
+                . ' aria-label="' . htmlescape(__('All profiles', 'notifier') . ': ' . $types[$type]) . '"'
+                . ($cfg[$name] ? ' checked' : '') . '></label></td>';
+        }
+        echo '</tr>';
+
+        $overrides = EntityDefaults::getOverrides();
+        $choices   = [
+            EntityDefaults::INHERIT => __('Like all profiles', 'notifier'),
+            1                       => __('On', 'notifier'),
+            0                       => __('Off', 'notifier'),
+        ];
+        foreach (EntityDefaults::profiles() as $pid => $pname) {
+            echo '<tr><td>' . htmlescape($pname) . '</td>';
+            foreach (array_keys($types) as $type) {
+                $col     = EntityDefaults::column($type);
+                $current = $overrides[$pid][$col] ?? EntityDefaults::INHERIT;
+                echo '<td class="text-center"><select class="form-select form-select-sm"'
+                    . ' name="profile_default[' . (int)$pid . '][' . htmlescape($col) . ']"'
+                    . ' aria-label="' . htmlescape($pname . ': ' . $types[$type]) . '">';
+                foreach ($choices as $value => $label) {
+                    echo '<option value="' . (int)$value . '"' . ($value === $current ? ' selected' : '') . '>'
+                        . htmlescape($label) . '</option>';
+                }
+                echo '</select></td>';
+            }
+            echo '</tr>';
+        }
+        echo '</tbody></table>';
+
+        echo '<label class="form-check mb-0"><input type="checkbox" class="form-check-input" name="apply_entity_defaults" value="1">'
+            . '<span class="form-check-label">'
+            . htmlescape(__('Also apply to users who already saved their own preferences (overwrites their entity choice)', 'notifier'))
+            . '</span></label>';
+        echo '</td></tr>';
     }
 
     private static function numberRow(string $name, string $label, int $value, array $range, string $hint): void

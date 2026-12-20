@@ -143,6 +143,7 @@ class Notification extends CommonDBTM
         // sound in a shared office is rude.
         $defaults['desktop_enabled'] = 0;
         $defaults['sound_enabled']   = 0;
+        $defaults['read_on_open']    = 1;
 
         return $defaults;
     }
@@ -187,18 +188,20 @@ class Notification extends CommonDBTM
         }
 
         $prefs = self::getDefaultPreferences();
-        if ($users_id <= 0 || !$DB->tableExists('glpi_plugin_notifier_preferences')) {
+        if ($users_id <= 0) {
             return self::$prefsCache[$users_id] = $prefs;
         }
 
-        $rs = $DB->request([
-            'FROM'  => 'glpi_plugin_notifier_preferences',
-            'WHERE' => ['users_id' => $users_id],
-            'LIMIT' => 1,
-        ]);
-        $row = $rs->current();
+        $row = null;
+        if ($DB->tableExists('glpi_plugin_notifier_preferences')) {
+            $row = $DB->request([
+                'FROM'  => 'glpi_plugin_notifier_preferences',
+                'WHERE' => ['users_id' => $users_id],
+                'LIMIT' => 1,
+            ])->current();
+        }
         if (!$row) {
-            return self::$prefsCache[$users_id] = $prefs;
+            return self::$prefsCache[$users_id] = array_merge($prefs, EntityDefaults::forUser($users_id));
         }
         foreach ($prefs as $k => $_default) {
             if (array_key_exists($k, $row)) {
@@ -222,6 +225,9 @@ class Notification extends CommonDBTM
 
         $row = ['users_id' => $users_id];
         foreach (array_keys(self::getDefaultPreferences()) as $col) {
+            if ($col === 'read_on_open' && !isset($input[$col])) {
+                continue;
+            }
             if (!$DB->fieldExists('glpi_plugin_notifier_preferences', $col)) {
                 continue;
             }
@@ -229,12 +235,17 @@ class Notification extends CommonDBTM
         }
         $row['date_mod'] = new QueryExpression('NOW()');
 
-        // Upsert via delete+insert — single-row PK keeps it cheap.
-        $DB->delete('glpi_plugin_notifier_preferences', ['users_id' => $users_id]);
-        $DB->insert('glpi_plugin_notifier_preferences', $row);
-
+        $table = 'glpi_plugin_notifier_preferences';
+        $where = ['users_id' => $users_id];
+        $exists = $DB->request(['SELECT' => ['users_id'], 'FROM' => $table, 'WHERE' => $where])->current();
+        $ok = $exists ? $DB->update($table, $row, $where) : $DB->insert($table, $row);
         unset(self::$prefsCache[$users_id]);
-        return true;
+        return (bool)$ok;
+    }
+
+    public static function flushPreferencesCache(): void
+    {
+        self::$prefsCache = [];
     }
 
     /** Null when the user has opted out of nothing. */
@@ -924,32 +935,34 @@ class Notification extends CommonDBTM
         }
 
         $prefTable = 'glpi_plugin_notifier_preferences';
-        $prefCol   = 'notify_' . strtolower($type) . '_entity';
-        if (!$DB->tableExists($prefTable) || !$DB->fieldExists($prefTable, $prefCol)) {
+        if (!$DB->tableExists($prefTable) || !$DB->fieldExists($prefTable, EntityDefaults::column(strtolower($type)))) {
             return [];
         }
 
-        $scope = self::profileEntityScope($entities_id);
+        $slug = strtolower($type);
 
         $rs = $DB->request([
             'SELECT'     => ['glpi_profiles_users.users_id'],
             'DISTINCT'   => true,
-            'FROM'       => $prefTable,
+            'FROM'       => 'glpi_profiles_users',
             'INNER JOIN' => [
-                'glpi_profiles_users' => ['ON' => [
-                    'glpi_profiles_users' => 'users_id',
-                    $prefTable            => 'users_id',
-                ]],
                 'glpi_profilerights' => ['ON' => [
                     'glpi_profilerights'  => 'profiles_id',
                     'glpi_profiles_users' => 'profiles_id',
                 ]],
             ],
+            'LEFT JOIN'  => [
+                $prefTable => ['ON' => [
+                    $prefTable            => 'users_id',
+                    'glpi_profiles_users' => 'users_id',
+                ]],
+            ] + EntityDefaults::watcherJoin(),
             'WHERE'      => [
-                $prefTable . '.' . $prefCol => 1,
-                'glpi_profilerights.name'   => self::ENTITY_WATCH_RIGHTS[$type],
+                'glpi_profilerights.name' => self::ENTITY_WATCH_RIGHTS[$type],
                 new QueryExpression('(`glpi_profilerights`.`rights` & ' . UPDATE . ') = ' . UPDATE),
-            ] + $scope,
+                ['AND' => [self::profileEntityScope($entities_id)]],
+                ['AND' => [EntityDefaults::watcherCriteria($slug, $prefTable)]],
+            ],
         ]);
 
         $users = [];
@@ -1391,15 +1404,15 @@ class Notification extends CommonDBTM
         return $where;
     }
 
-    public static function getForUser(int $users_id, int $limit = 25, int $offset = 0, string $search = ''): array
+    private static function listCriteria(int $users_id, string $search, string $type, bool $unreadOnly): array
     {
-        global $DB;
-
-        self::ensureNotificationsSchema();
-
         $table = self::getTable();
-        $where = self::feedCriteria($users_id);
-
+        $where = self::feedCriteria($users_id, $unreadOnly);
+        if ($type === 'mention') {
+            $where[$table . '.event'] = 'mention';
+        } elseif (in_array($type, ['Ticket', 'Change', 'Problem', 'ProjectTask'], true)) {
+            $where[$table . '.itemtype'] = $type;
+        }
         $search = trim($search);
         if ($search !== '') {
             $like = '%' . $search . '%';
@@ -1408,6 +1421,18 @@ class Notification extends CommonDBTM
                 $table . '.message' => ['LIKE', $like],
             ]];
         }
+
+        return $where;
+    }
+
+    public static function getForUser(int $users_id, int $limit = 25, int $offset = 0, string $search = '', string $type = '', bool $unreadOnly = false): array
+    {
+        global $DB;
+
+        self::ensureNotificationsSchema();
+
+        $table = self::getTable();
+        $where = self::listCriteria($users_id, $search, $type, $unreadOnly);
 
         // JOIN, not a getFromDB() per row: that cost one query per
         // notification on every poll.
@@ -1431,7 +1456,7 @@ class Notification extends CommonDBTM
             ],
             'WHERE'     => $where,
             // id DESC breaks ties so paging stays stable across requests.
-            'ORDER'     => [$table . '.is_read ASC', $table . '.date_creation DESC', $table . '.id DESC'],
+            'ORDER'     => [$table . '.date_creation DESC', $table . '.id DESC'],
             'START'     => max(0, $offset),
             'LIMIT'     => $limit,
         ]);
@@ -1506,7 +1531,7 @@ class Notification extends CommonDBTM
         return (int)($row['cpt'] ?? 0);
     }
 
-    public static function countVisible(int $users_id): int
+    public static function countVisible(int $users_id, string $search = '', string $type = '', bool $unreadOnly = false): int
     {
         global $DB;
 
@@ -1515,7 +1540,7 @@ class Notification extends CommonDBTM
         $rs = $DB->request([
             'COUNT' => 'cpt',
             'FROM'  => self::getTable(),
-            'WHERE' => self::feedCriteria($users_id),
+            'WHERE' => self::listCriteria($users_id, $search, $type, $unreadOnly),
         ]);
         $row = $rs->current();
         return (int)($row['cpt'] ?? 0);
@@ -1557,8 +1582,11 @@ class Notification extends CommonDBTM
         return substr(md5(implode('|', $parts)), 0, 16);
     }
 
-    public static function markRead(int $id, int $users_id): bool
+    public static function markRead(int $id, int $users_id, bool $onOpen = false): bool
     {
+        if ($onOpen && !self::getPreferences($users_id)['read_on_open']) {
+            return true;
+        }
         return self::setReadState($id, $users_id, 1);
     }
 
@@ -1581,17 +1609,39 @@ class Notification extends CommonDBTM
         );
     }
 
-    public static function markAllRead(int $users_id): bool
+    // Only undo matching unread rows.
+    public static function markAllRead(int $users_id, string $search = '', string $type = '', array &$changed = []): bool
     {
         global $DB;
 
+        $changed = [];
         if ($users_id <= 0) {
+            return false;
+        }
+        self::ensureNotificationsSchema();
+        $rows = $DB->request([
+            'SELECT' => ['id'],
+            'FROM'   => self::getTable(),
+            'WHERE'  => self::listCriteria($users_id, $search, $type, true),
+        ]);
+        foreach ($rows as $row) {
+            $changed[] = (int)$row['id'];
+        }
+        return !$changed || self::setManyRead($users_id, $changed, true);
+    }
+
+    public static function setManyRead(int $users_id, array $ids, bool $read): bool
+    {
+        global $DB;
+
+        $ids = array_filter(array_map('intval', $ids), static fn(int $id): bool => $id > 0);
+        if ($users_id <= 0 || !$ids) {
             return false;
         }
         return (bool)$DB->update(
             self::getTable(),
-            ['is_read' => 1, 'date_mod' => new QueryExpression('NOW()')],
-            ['users_id' => $users_id, 'is_read' => 0]
+            ['is_read' => (int)$read, 'date_mod' => new QueryExpression('NOW()')],
+            ['users_id' => $users_id, 'id' => array_values($ids), 'is_read' => (int)!$read]
         );
     }
 
@@ -1643,10 +1693,7 @@ class Notification extends CommonDBTM
         );
     }
 
-    /**
-     * pre_item_form: fires on any route that renders the form, so reaching
-     * a ticket from search or a direct URL clears its bells too.
-     */
+    // Also covers direct links and search results.
     public static function markItemAsSeen($params): void
     {
         global $DB;
@@ -1667,7 +1714,7 @@ class Notification extends CommonDBTM
         }
 
         $users_id = (int)Session::getLoginUserID();
-        if ($users_id <= 0) {
+        if ($users_id <= 0 || !self::getPreferences($users_id)['read_on_open']) {
             return;
         }
 

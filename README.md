@@ -31,7 +31,7 @@ A bell floats in the bottom-right of every GLPI page. Everything that happens on
 - **@-mentions** — naming someone in a followup, task, solution or description notifies them even when they are not an actor on the item. Understands GLPI's native rich-text mentions and plain `@login`
 - **Deadline warnings** — a cron task warns assignees before `time to resolve` lands, and again once it is breached
 - **Quick actions** — assign the item to yourself, change its status or post a short reply without leaving the page
-- **Snooze** — hide a notification for an hour, three hours, or until tomorrow morning
+- **Snooze** — hide a notification for an hour, three hours, until tomorrow morning or until a time you choose within seven days
 - **Reminder from a notification** — one click turns a notification into a personal reminder that links back to the item
 - **Movable bell** — drag it anywhere on the screen if it sits in the way; the spot is remembered per browser
 - **Entity watch** — opt in to a bell for every new ticket, change or problem in an entity you have technician rights in, before anyone is assigned
@@ -87,7 +87,11 @@ Without GLPI cron the bell still works; you only lose the purge and the deadline
 
 You never get a bell for your own actions.
 
-Click a row to jump to the item and mark its events read. The chevron expands the history and the quick actions, the bookmark creates a reminder, the clock snoozes, the cog opens preferences. Arrow keys move between rows, Enter opens, Escape closes.
+Opening an item marks its notifications as read by default. Turn off **Mark as read on open** in Settings to keep them unread until you mark them yourself. The chevron expands the history and the quick actions, the bookmark creates a reminder, the clock snoozes, the cog opens preferences. Arrow keys move between rows, Enter opens, Escape closes.
+
+Filter by item type or mentions and search by title or message. Mark all as read applies to every matching page. Use Undo within eight seconds to restore unread notifications. On phones, tap the three dots for reminders and snooze.
+
+Choose compact or comfortable spacing in Settings. This choice stays in the current browser. Unsent replies survive automatic updates while the page stays open.
 
 Drag the bell to move it. It snaps to a grid of roughly 80px steps, shown as dots while you drag, so it always lines up and the edges are always an option. The panel follows: it opens upwards or downwards and left or right depending on where the bell sits, and the minimize tab tucks into the nearest edge.
 

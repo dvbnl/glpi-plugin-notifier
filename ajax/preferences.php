@@ -16,7 +16,9 @@ $users_id = Endpoint::currentUser();
 if (!empty($_GET['save'])) {
     Endpoint::requireToken();
 
-    Notification::savePreferences($users_id, $_GET);
+    if (!Notification::savePreferences($users_id, $_GET)) {
+        Endpoint::fail('save_failed', 500);
+    }
 
     Endpoint::json([
         'success'     => true,

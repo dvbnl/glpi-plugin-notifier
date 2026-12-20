@@ -16,7 +16,7 @@ Endpoint::requireToken();
 $users_id = Endpoint::currentUser();
 $id       = Endpoint::intParam('id');
 
-$ok = Notification::markRead($id, $users_id);
+$ok = Notification::markRead($id, $users_id, Endpoint::intParam('on_open') === 1);
 
 Endpoint::json([
     'success'       => $ok,

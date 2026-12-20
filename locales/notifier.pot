@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: notifier 1.0.6\n"
+"Project-Id-Version: notifier 1.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/dvbnl/glpi-plugin-notifier/issues\n"
-"POT-Creation-Date: 2026-09-15 09:06+0200\n"
+"POT-Creation-Date: 2026-12-20 15:28+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,541 +18,687 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: setup.php:50 front/config.form.php:27
-msgid "Notifier - In-app notifications"
-msgstr ""
-
-#: front/config.form.php:22
-msgid "Settings saved"
-msgstr ""
-
-#: ajax/boot.php:50
+#: ajax/boot.php:51
 msgid "Notifications"
 msgstr ""
 
-#: ajax/boot.php:51
+#: ajax/boot.php:52
 msgid "Mark all as read"
 msgstr ""
 
-#: ajax/boot.php:52
+#: ajax/boot.php:53
 msgid "Mark as read"
 msgstr ""
 
-#: ajax/boot.php:53
+#: ajax/boot.php:54
 msgid "Mark as unread"
 msgstr ""
 
-#: ajax/boot.php:54
+#: ajax/boot.php:55
 msgid "No notifications"
 msgstr ""
 
-#: ajax/boot.php:55
+#: ajax/boot.php:56
 msgid "You're all caught up."
 msgstr ""
 
-#: ajax/boot.php:56
+#: ajax/boot.php:57
 msgid "Nothing matches your search"
 msgstr ""
 
-#: ajax/boot.php:57
+#: ajax/boot.php:58
 msgid "Try a different word, or clear the search box."
 msgstr ""
 
-#: ajax/boot.php:58
+#: ajax/boot.php:59
 msgid "Minimize"
 msgstr ""
 
-#: ajax/boot.php:59
+#: ajax/boot.php:60
 msgid "Drag to move"
 msgstr ""
 
-#: ajax/boot.php:60
+#: ajax/boot.php:61
 msgid "Expand notifications"
 msgstr ""
 
-#: ajax/boot.php:61
+#: ajax/boot.php:62
 msgid "All"
 msgstr ""
 
-#: ajax/boot.php:62
+#: ajax/boot.php:63
 msgid "Unread"
 msgstr ""
 
-#: ajax/boot.php:63
+#: ajax/boot.php:64
 msgid "Settings"
 msgstr ""
 
-#: ajax/boot.php:64
+#: ajax/boot.php:65
 msgid "Notification preferences"
 msgstr ""
 
-#: ajax/boot.php:65
-msgid "Choose which updates you want to receive. Direct updates are about items assigned to you; group updates are about items assigned to one of your groups."
-msgstr ""
-
 #: ajax/boot.php:66
-msgid "Assigned to me"
+msgid ""
+"Choose which updates you want to receive. Direct updates are about items "
+"assigned to you; group updates are about items assigned to one of your "
+"groups."
 msgstr ""
 
 #: ajax/boot.php:67
-msgid "Assigned to my group"
+msgid "Assigned to me"
 msgstr ""
 
 #: ajax/boot.php:68
-msgid "New in my entities"
+msgid "Assigned to my group"
 msgstr ""
 
 #: ajax/boot.php:69
-msgid "Entity updates are new items created in an entity you have technician rights in, even before anyone is assigned. Off by default."
+msgid "New in my entities"
 msgstr ""
 
 #: ajax/boot.php:70
+msgid ""
+"Entity updates are new items created in an entity you have technician rights "
+"in, even before anyone is assigned."
+msgstr ""
+
+#: ajax/boot.php:71 src/Config.php:304
 msgid "Tickets"
 msgstr ""
 
-#: ajax/boot.php:71
+#: ajax/boot.php:72 src/Config.php:305
 msgid "Changes"
 msgstr ""
 
-#: ajax/boot.php:72
+#: ajax/boot.php:73 src/Config.php:306
 msgid "Problems"
 msgstr ""
 
-#: ajax/boot.php:73
+#: ajax/boot.php:74
 msgid "Project tasks"
 msgstr ""
 
-#: ajax/boot.php:74
+#: ajax/boot.php:75
 msgid "Save"
 msgstr ""
 
-#: ajax/boot.php:75
+#: ajax/boot.php:76
 msgid "Cancel"
 msgstr ""
 
-#: ajax/boot.php:76
+#: ajax/boot.php:77
 msgid "Preferences saved"
 msgstr ""
 
-#: ajax/boot.php:77
+#: ajax/boot.php:78
 msgid "Close"
 msgstr ""
 
-#: ajax/boot.php:78
+#: ajax/boot.php:79
 msgid "{n} updates"
 msgstr ""
 
-#: ajax/boot.php:79
+#: ajax/boot.php:80
 msgid "Show all updates"
 msgstr ""
 
-#: ajax/boot.php:80
+#: ajax/boot.php:81
 msgid "Hide updates"
 msgstr ""
 
-#: ajax/boot.php:82
+#: ajax/boot.php:83
 msgid "Search"
 msgstr ""
 
-#: ajax/boot.php:83
+#: ajax/boot.php:84
 msgid "Search notifications"
 msgstr ""
 
-#: ajax/boot.php:84
+#: ajax/boot.php:85
 msgid "Clear search"
 msgstr ""
 
-#: ajax/boot.php:85
+#: ajax/boot.php:86
 msgid "Load more"
 msgstr ""
 
-#: ajax/boot.php:86
+#: ajax/boot.php:87
 msgid "Loading"
 msgstr ""
 
-#: ajax/boot.php:87
+#: ajax/boot.php:88
 msgid "Refresh"
 msgstr ""
 
-#: ajax/boot.php:88
+#: ajax/boot.php:89
 msgid "Reconnecting"
 msgstr ""
 
-#: ajax/boot.php:90
+#: ajax/boot.php:91
 msgid "Snooze"
 msgstr ""
 
-#: ajax/boot.php:91
+#: ajax/boot.php:92
 msgid "For 1 hour"
 msgstr ""
 
-#: ajax/boot.php:92
+#: ajax/boot.php:93
 msgid "For 3 hours"
 msgstr ""
 
-#: ajax/boot.php:93
+#: ajax/boot.php:94
 msgid "Until tomorrow morning"
 msgstr ""
 
-#: ajax/boot.php:94
+#: ajax/boot.php:95
 msgid "Snoozed"
 msgstr ""
 
-#: ajax/boot.php:96
+#: ajax/boot.php:97
 msgid "Quick actions"
 msgstr ""
 
-#: ajax/boot.php:97
+#: ajax/boot.php:98
 msgid "Assign to me"
 msgstr ""
 
-#: ajax/boot.php:98
+#: ajax/boot.php:99
 msgid "Change status"
 msgstr ""
 
-#: ajax/boot.php:99
+#: ajax/boot.php:100
 msgid "Reply"
 msgstr ""
 
-#: ajax/boot.php:100
+#: ajax/boot.php:101
 msgid "Write a short reply…"
 msgstr ""
 
-#: ajax/boot.php:101
+#: ajax/boot.php:102
 msgid "Send"
 msgstr ""
 
-#: ajax/boot.php:102
+#: ajax/boot.php:103
 msgid "Done"
 msgstr ""
 
-#: ajax/boot.php:103
+#: ajax/boot.php:104
 msgid "That did not work"
 msgstr ""
 
-#: ajax/boot.php:104
+#: ajax/boot.php:105
 msgid "You are not allowed to do that"
 msgstr ""
 
-#: ajax/boot.php:106
+#: ajax/boot.php:107
 msgid "Which items"
 msgstr ""
 
-#: ajax/boot.php:107
+#: ajax/boot.php:108
 msgid "Which events"
 msgstr ""
 
-#: ajax/boot.php:108
+#: ajax/boot.php:109
 msgid "How to be alerted"
 msgstr ""
 
-#: ajax/boot.php:109
+#: ajax/boot.php:110
 msgid "Turn off the event types you never want to see in the bell."
 msgstr ""
 
-#: ajax/boot.php:110
+#: ajax/boot.php:111
 msgid "Desktop notifications"
 msgstr ""
 
-#: ajax/boot.php:111
-msgid "Show a system notification when something new arrives. Your browser will ask for permission."
-msgstr ""
-
 #: ajax/boot.php:112
-msgid "Play a sound"
+msgid ""
+"Show a system notification when something new arrives. Your browser will ask "
+"for permission."
 msgstr ""
 
 #: ajax/boot.php:113
-msgid "A short chime when a new notification arrives."
+msgid "Play a sound"
 msgstr ""
 
 #: ajax/boot.php:114
+msgid "A short chime when a new notification arrives."
+msgstr ""
+
+#: ajax/boot.php:115
 msgid "Your browser blocked notifications for this site."
 msgstr ""
 
-#: ajax/boot.php:116
+#: ajax/boot.php:117
 msgid "New notification"
 msgstr ""
 
-#: ajax/boot.php:117
+#: ajax/boot.php:118
 msgid "{name} and {n} others"
 msgstr ""
 
-#: ajax/boot.php:119
+#: ajax/boot.php:120
 msgid "Reminders"
 msgstr ""
 
-#: ajax/boot.php:120
+#: ajax/boot.php:121
 msgid "What still needs doing?"
 msgstr ""
 
-#: ajax/boot.php:121 src/Notification.php:93 src/Notification.php:527
+#: ajax/boot.php:122 src/Notification.php:105 src/Notification.php:569
 msgid "New task"
 msgstr ""
 
-#: ajax/boot.php:122
+#: ajax/boot.php:123
 msgid "Remind me at"
 msgstr ""
 
-#: ajax/boot.php:123
+#: ajax/boot.php:124
 msgid "In 1 hour"
 msgstr ""
 
-#: ajax/boot.php:124
+#: ajax/boot.php:125
 msgid "Tomorrow 9:00"
 msgstr ""
 
-#: ajax/boot.php:125
+#: ajax/boot.php:126
 msgid "Add"
 msgstr ""
 
-#: ajax/boot.php:126
+#: ajax/boot.php:127
 msgid "Nothing on your list"
 msgstr ""
 
-#: ajax/boot.php:127
+#: ajax/boot.php:128
 msgid "Jot something down and it will find you here."
 msgstr ""
 
-#: ajax/boot.php:128
+#: ajax/boot.php:129
 msgid "Mark as done"
 msgstr ""
 
-#: ajax/boot.php:129
+#: ajax/boot.php:130
 msgid "Not done yet"
 msgstr ""
 
-#: ajax/boot.php:130
+#: ajax/boot.php:131
 msgid "Delete"
 msgstr ""
 
-#: ajax/boot.php:131
+#: ajax/boot.php:132
 msgid "Due"
 msgstr ""
 
-#: ajax/boot.php:132
+#: ajax/boot.php:133
 msgid "Reminder"
 msgstr ""
 
-#: ajax/boot.php:134
+#: ajax/boot.php:135
 msgid "Create reminder"
 msgstr ""
 
-#: ajax/boot.php:135
+#: ajax/boot.php:136
 msgid "No time, just add to my list"
 msgstr ""
 
-#: ajax/boot.php:136
+#: ajax/boot.php:137
 msgid "Added to your reminders"
 msgstr ""
 
-#: ajax/boot.php:137
+#: ajax/boot.php:138
 msgid "Already on your reminder list"
 msgstr ""
 
-#: src/Config.php:129
+#: front/config.form.php:24
+msgid "Settings saved"
+msgstr ""
+
+#: front/config.form.php:29
+#, php-format
+msgid "Entity watch defaults applied to %d users"
+msgstr ""
+
+#: front/config.form.php:38 setup.php:50
+msgid "Notifier - In-app notifications"
+msgstr ""
+
+#: src/Config.php:150
 msgid "Notifier"
 msgstr ""
 
-#: src/Config.php:146
+#: src/Config.php:167
 msgid "Notification bell settings"
 msgstr ""
 
-#: src/Config.php:151
+#: src/Config.php:172
 msgid "General"
 msgstr ""
 
-#: src/Config.php:155
+#: src/Config.php:176
 msgid "Polling interval (seconds)"
 msgstr ""
 
-#: src/Config.php:158
-msgid "How often an open page checks for new notifications. Hidden tabs pause automatically."
+#: src/Config.php:179
+msgid ""
+"How often an open page checks for new notifications. Hidden tabs pause "
+"automatically."
 msgstr ""
 
-#: src/Config.php:163
+#: src/Config.php:184
 msgid "Notifications per page"
 msgstr ""
 
-#: src/Config.php:166
+#: src/Config.php:187
 msgid "Size of one batch in the panel. Users can load more."
 msgstr ""
 
-#: src/Config.php:171
+#: src/Config.php:192
 msgid "Retention (days)"
 msgstr ""
 
-#: src/Config.php:174
-msgid "Read notifications older than this are purged by the NotifierCleanup cron task. 0 keeps everything."
+#: src/Config.php:195
+msgid ""
+"Read notifications older than this are purged by the NotifierCleanup cron "
+"task. 0 keeps everything."
 msgstr ""
 
-#: src/Config.php:179
+#: src/Config.php:200
 msgid "Show the bell in the self-service interface"
 msgstr ""
 
-#: src/Config.php:181
-msgid "On by default. Turn this off to limit the bell to the central (technician) interface."
+#: src/Config.php:202
+msgid ""
+"On by default. Turn this off to limit the bell to the central (technician) "
+"interface."
 msgstr ""
 
-#: src/Config.php:185
+#: src/Config.php:208
 msgid "Features"
 msgstr ""
 
-#: src/Config.php:189
+#: src/Config.php:212
 msgid "Enable @-mentions"
 msgstr ""
 
-#: src/Config.php:191
-msgid "Naming a user in a followup, task or solution notifies them even when they are not an actor on the item."
-msgstr ""
-
-#: src/Config.php:196
-msgid "Enable quick actions"
-msgstr ""
-
-#: src/Config.php:198
-msgid "Take the item, change its status or post a followup straight from the bell. Every action is rights-checked."
-msgstr ""
-
-#: src/Config.php:203
-msgid "Enable snooze"
-msgstr ""
-
-#: src/Config.php:205
-msgid "Lets users hide a notification until later instead of marking it read."
-msgstr ""
-
-#: src/Config.php:210
-msgid "Enable entity watch"
-msgstr ""
-
-#: src/Config.php:212
-msgid "Lets technicians opt in to a bell for every new ticket, change or problem created in an entity they have update rights in, even before anyone is assigned."
-msgstr ""
-
-#: src/Config.php:217
-msgid "Enable deadline notifications"
+#: src/Config.php:214
+msgid ""
+"Naming a user in a followup, task or solution notifies them even when they "
+"are not an actor on the item."
 msgstr ""
 
 #: src/Config.php:219
-msgid "The NotifierDeadline cron task warns assignees before and after the resolution deadline is reached."
+msgid "Enable quick actions"
 msgstr ""
 
-#: src/Config.php:224
-msgid "Deadline warning lead time (minutes)"
+#: src/Config.php:221
+msgid ""
+"Take the item, change its status or post a followup straight from the bell. "
+"Every action is rights-checked."
 msgstr ""
 
-#: src/Config.php:227
-msgid "How long before time to resolve the first warning fires."
+#: src/Config.php:226
+msgid "Enable snooze"
 msgstr ""
 
-#: src/Config.php:231
-msgid "Event types"
+#: src/Config.php:228
+msgid "Lets users hide a notification until later instead of marking it read."
 msgstr ""
 
 #: src/Config.php:233
-msgid "Turn an event off here and it is never recorded for anyone. Users can additionally opt out per event in their own preferences."
+msgid "Enable entity watch"
 msgstr ""
 
-#: src/Config.php:247
+#: src/Config.php:235
+msgid ""
+"Lets technicians opt in to a bell for every new ticket, change or problem "
+"created in an entity they have update rights in, even before anyone is "
+"assigned."
+msgstr ""
+
+#: src/Config.php:242
+msgid "Enable deadline notifications"
+msgstr ""
+
+#: src/Config.php:244
+msgid ""
+"The NotifierDeadline cron task warns assignees before and after the "
+"resolution deadline is reached."
+msgstr ""
+
+#: src/Config.php:249
+msgid "Deadline warning lead time (minutes)"
+msgstr ""
+
+#: src/Config.php:252
+msgid "How long before time to resolve the first warning fires."
+msgstr ""
+
+#: src/Config.php:256
+msgid "Event types"
+msgstr ""
+
+#: src/Config.php:258
+msgid ""
+"Turn an event off here and it is never recorded for anyone. Users can "
+"additionally opt out per event in their own preferences."
+msgstr ""
+
+#: src/Config.php:272
 msgctxt "button"
 msgid "Save"
 msgstr ""
 
-#: src/Notification.php:62
+#: src/Config.php:285
+msgid "Bell colour"
+msgstr ""
+
+#: src/Config.php:287
+msgid "By default the bell follows the colour of the GLPI theme."
+msgstr ""
+
+#: src/Config.php:292 src/Config.php:294
+msgid "Use a custom colour"
+msgstr ""
+
+#: src/Config.php:310
+msgid "Entity watch defaults"
+msgstr ""
+
+#: src/Config.php:312
+msgid ""
+"Turn \"New in my entities\" on for everyone, or per profile. Users who never "
+"saved their own preferences get these values. Users can still change it "
+"themselves."
+msgstr ""
+
+#: src/Config.php:321 src/Config.php:326
+msgid "All profiles"
+msgstr ""
+
+#: src/Config.php:333
+msgid "Like all profiles"
+msgstr ""
+
+#: src/Config.php:334
+msgid "On"
+msgstr ""
+
+#: src/Config.php:335
+msgid "Off"
+msgstr ""
+
+#: src/Config.php:357
+msgid ""
+"Also apply to users who already saved their own preferences (overwrites "
+"their entity choice)"
+msgstr ""
+
+#: src/Notification.php:74
 msgid "Notification"
 msgid_plural "Notifications"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Notification.php:90
+#: src/Notification.php:102
 msgid "Assignment"
 msgstr ""
 
-#: src/Notification.php:91
+#: src/Notification.php:103
 msgid "Creation"
 msgstr ""
 
-#: src/Notification.php:92 src/Notification.php:480
+#: src/Notification.php:104 src/Notification.php:517
 msgid "New comment"
 msgstr ""
 
-#: src/Notification.php:94 src/Notification.php:552
+#: src/Notification.php:106 src/Notification.php:594
 msgid "Solution proposed"
 msgstr ""
 
-#: src/Notification.php:95 src/Notification.php:407 src/Notification.php:449
+#: src/Notification.php:107 src/Notification.php:439 src/Notification.php:481
 msgid "Status changed"
 msgstr ""
 
-#: src/Notification.php:96 src/Notification.php:410
+#: src/Notification.php:108 src/Notification.php:442
 msgid "Item updated"
 msgstr ""
 
-#: src/Notification.php:97
+#: src/Notification.php:109
 msgid "Approval"
 msgstr ""
 
-#: src/Notification.php:98
+#: src/Notification.php:110
 msgid "Mention"
 msgstr ""
 
-#: src/Notification.php:99
+#: src/Notification.php:111
 msgid "Deadline"
 msgstr ""
 
-#: src/Notification.php:385
+#: src/Notification.php:421
 msgid "New item concerning you"
 msgstr ""
 
-#: src/Notification.php:395
+#: src/Notification.php:427
 msgid "New item in an entity you watch"
 msgstr ""
 
-#: src/Notification.php:441
+#: src/Notification.php:473
 msgid "New project task concerning you"
 msgstr ""
 
-#: src/Notification.php:452
+#: src/Notification.php:484
 msgid "Project task updated"
 msgstr ""
 
-#: src/Notification.php:615
+#: src/Notification.php:657
 msgid "Approval requested"
 msgstr ""
 
-#: src/Notification.php:632
+#: src/Notification.php:674
 msgid "Approval status changed"
 msgstr ""
 
-#: src/Notification.php:690
+#: src/Notification.php:732
 msgid "You have been assigned"
 msgstr ""
 
-#: src/Notification.php:726
+#: src/Notification.php:768
 msgid "Your group has been assigned"
 msgstr ""
 
-#: src/Notification.php:765
+#: src/Notification.php:807
 msgid "You have been added to a project task"
 msgstr ""
 
-#: src/Notification.php:802
+#: src/Notification.php:864
 msgid "You were mentioned"
 msgstr ""
 
-#: src/Notification.php:1605
+#: src/Notification.php:1740
 msgid "Purge old in-app notifications"
 msgstr ""
 
-#: src/Notification.php:1607
+#: src/Notification.php:1742
 msgid "Notify assignees about approaching resolution deadlines"
 msgstr ""
 
-#: src/Notification.php:1742
+#: src/Notification.php:1877
 msgid "Resolution deadline passed"
 msgstr ""
 
-#: src/Notification.php:1743
+#: src/Notification.php:1878
 msgid "Resolution deadline approaching"
+msgstr ""
+
+#: ajax/boot.php
+msgid "Today"
+msgstr ""
+
+#: ajax/boot.php
+msgid "Yesterday"
+msgstr ""
+
+#: ajax/boot.php
+msgid "Earlier"
+msgstr ""
+
+#: ajax/boot.php
+msgid "Undo"
+msgstr ""
+
+#: ajax/boot.php
+msgid "Marked as read"
+msgstr ""
+
+#: ajax/boot.php
+msgid "Mentions"
+msgstr ""
+
+#: ajax/boot.php
+msgid "All types"
+msgstr ""
+
+#: ajax/boot.php
+msgid "Display density"
+msgstr ""
+
+#: ajax/boot.php
+msgid "Compact"
+msgstr ""
+
+#: ajax/boot.php
+msgid "Comfortable"
+msgstr ""
+
+#: ajax/boot.php
+msgid "More actions"
+msgstr ""
+
+#: ajax/boot.php
+msgid "Choose a time within 7 days"
+msgstr ""
+
+#: ajax/boot.php
+msgid "Mark all matches as read"
+msgstr ""
+
+#: ajax/boot.php
+msgid "No matching notifications"
+msgstr ""
+
+#: ajax/boot.php
+msgid "Change the filter or search term."
+msgstr ""
+
+#: ajax/boot.php
+msgid "Choose the spacing between notifications on this device."
+msgstr ""
+
+#: ajax/boot.php
+msgid "Mark as read on open"
+msgstr ""
+
+#: ajax/boot.php
+msgid "Turn this off to keep notifications unread when you open an item."
 msgstr ""

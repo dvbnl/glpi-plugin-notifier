@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: notifier 1.0.0\n"
 "Report-Msgid-Bugs-To: https://github.com/dvbnl/glpi-plugin-notifier/issues\n"
-"POT-Creation-Date: 2026-09-15 09:06+0200\n"
+"POT-Creation-Date: 2026-12-20 15:28+0100\n"
 "PO-Revision-Date: 2026-08-02 16:45+0900\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -17,540 +17,710 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Generator: Poedit 3.9\n"
 
-#: setup.php:50 front/config.form.php:27
-msgid "Notifier - In-app notifications"
-msgstr "通知ベル - アプリ内通知"
-
-#: front/config.form.php:22
-msgid "Settings saved"
-msgstr "設定を保存しました"
-
-#: ajax/boot.php:50
+#: ajax/boot.php:51
 msgid "Notifications"
 msgstr "通知"
 
-#: ajax/boot.php:51
+#: ajax/boot.php:52
 msgid "Mark all as read"
 msgstr "すべて既読に"
 
-#: ajax/boot.php:52
+#: ajax/boot.php:53
 msgid "Mark as read"
 msgstr "既読に"
 
-#: ajax/boot.php:53
+#: ajax/boot.php:54
 msgid "Mark as unread"
 msgstr "未読に"
 
-#: ajax/boot.php:54
+#: ajax/boot.php:55
 msgid "No notifications"
 msgstr "通知なし"
 
-#: ajax/boot.php:55
+#: ajax/boot.php:56
 msgid "You're all caught up."
 msgstr "未読はありません。"
 
-#: ajax/boot.php:56
+#: ajax/boot.php:57
 msgid "Nothing matches your search"
 msgstr "検索に一致するものはありません"
 
-#: ajax/boot.php:57
+#: ajax/boot.php:58
 msgid "Try a different word, or clear the search box."
 msgstr "別の語句で検索するか、検索ボックスをクリアーしてください。"
 
-#: ajax/boot.php:58
+#: ajax/boot.php:59
 msgid "Minimize"
 msgstr "最小化"
 
-#: ajax/boot.php:59
+#: ajax/boot.php:60
 msgid "Drag to move"
 msgstr "ドラッグして移動"
 
-#: ajax/boot.php:60
+#: ajax/boot.php:61
 msgid "Expand notifications"
 msgstr "通知を展開する"
 
-#: ajax/boot.php:61
+#: ajax/boot.php:62
 msgid "All"
 msgstr "すべて"
 
-#: ajax/boot.php:62
+#: ajax/boot.php:63
 msgid "Unread"
 msgstr "未読"
 
-#: ajax/boot.php:63
+#: ajax/boot.php:64
 msgid "Settings"
 msgstr "設定"
 
-#: ajax/boot.php:64
+#: ajax/boot.php:65
 msgid "Notification preferences"
 msgstr "通知設定"
 
-#: ajax/boot.php:65
-msgid "Choose which updates you want to receive. Direct updates are about items assigned to you; group updates are about items assigned to one of your groups."
-msgstr "通知を受けたいものを選んでください。直接更新は自分が担当のアイテムについて、グループ更新は自分のグループのだれかが担当のアイテムについてです。"
-
 #: ajax/boot.php:66
+msgid ""
+"Choose which updates you want to receive. Direct updates are about items "
+"assigned to you; group updates are about items assigned to one of your "
+"groups."
+msgstr ""
+"通知を受けたいものを選んでください。直接更新は自分が担当のアイテムについて、"
+"グループ更新は自分のグループのだれかが担当のアイテムについてです。"
+
+#: ajax/boot.php:67
 msgid "Assigned to me"
 msgstr "自分が担当"
 
-#: ajax/boot.php:67
+#: ajax/boot.php:68
 msgid "Assigned to my group"
 msgstr "グループが担当"
 
-#: ajax/boot.php:68
+#: ajax/boot.php:69
 msgid "New in my entities"
 msgstr "エンティティーの新規"
 
-#: ajax/boot.php:69
-msgid "Entity updates are new items created in an entity you have technician rights in, even before anyone is assigned. Off by default."
-msgstr "エンティティー更新とは、技術者権限を持つエンティティーで作成された新しいアイテムの通知です。担当者が割り当てられる前でも通知されます。既定ではオフです。"
-
 #: ajax/boot.php:70
+msgid ""
+"Entity updates are new items created in an entity you have technician rights "
+"in, even before anyone is assigned."
+msgstr ""
+"エンティティー更新とは、技術者権限を持つエンティティーで作成された新しいアイ"
+"テムの通知です。担当者が割り当てられる前でも通知されます。"
+
+#: ajax/boot.php:71 src/Config.php:304
 msgid "Tickets"
 msgstr "チケット"
 
-#: ajax/boot.php:71
+#: ajax/boot.php:72 src/Config.php:305
 msgid "Changes"
 msgstr "変更"
 
-#: ajax/boot.php:72
+#: ajax/boot.php:73 src/Config.php:306
 msgid "Problems"
 msgstr "問題"
 
-#: ajax/boot.php:73
+#: ajax/boot.php:74
 msgid "Project tasks"
 msgstr "プロジェクトタスク"
 
-#: ajax/boot.php:74
+#: ajax/boot.php:75
 msgid "Save"
 msgstr "保存"
 
-#: ajax/boot.php:75
+#: ajax/boot.php:76
 msgid "Cancel"
 msgstr "キャンセル"
 
-#: ajax/boot.php:76
+#: ajax/boot.php:77
 msgid "Preferences saved"
 msgstr "設定を保存しました"
 
-#: ajax/boot.php:77
+#: ajax/boot.php:78
 msgid "Close"
 msgstr "閉じる"
 
-#: ajax/boot.php:78
+#: ajax/boot.php:79
 msgid "{n} updates"
 msgstr "{n} 件の更新"
 
-#: ajax/boot.php:79
+#: ajax/boot.php:80
 msgid "Show all updates"
 msgstr "すべての更新を表示"
 
-#: ajax/boot.php:80
+#: ajax/boot.php:81
 msgid "Hide updates"
 msgstr "更新を非表示"
 
-#: ajax/boot.php:82
+#: ajax/boot.php:83
 msgid "Search"
 msgstr "検索"
 
-#: ajax/boot.php:83
+#: ajax/boot.php:84
 msgid "Search notifications"
 msgstr "通知の検索"
 
-#: ajax/boot.php:84
+#: ajax/boot.php:85
 msgid "Clear search"
 msgstr "クリアー"
 
-#: ajax/boot.php:85
+#: ajax/boot.php:86
 msgid "Load more"
 msgstr "もっと表示"
 
-#: ajax/boot.php:86
+#: ajax/boot.php:87
 msgid "Loading"
 msgstr "読み込んでいます"
 
-#: ajax/boot.php:87
+#: ajax/boot.php:88
 msgid "Refresh"
 msgstr "画面更新"
 
-#: ajax/boot.php:88
+#: ajax/boot.php:89
 msgid "Reconnecting"
 msgstr "再接続しています"
 
-#: ajax/boot.php:90
+#: ajax/boot.php:91
 msgid "Snooze"
 msgstr "スヌーズ"
 
-#: ajax/boot.php:91
+#: ajax/boot.php:92
 msgid "For 1 hour"
 msgstr "1 時間後に"
 
-#: ajax/boot.php:92
+#: ajax/boot.php:93
 msgid "For 3 hours"
 msgstr "3 時間後に"
 
-#: ajax/boot.php:93
+#: ajax/boot.php:94
 msgid "Until tomorrow morning"
 msgstr "明朝まで"
 
-#: ajax/boot.php:94
+#: ajax/boot.php:95
 msgid "Snoozed"
 msgstr "スヌーズしました"
 
-#: ajax/boot.php:96
+#: ajax/boot.php:97
 msgid "Quick actions"
 msgstr "クイック操作"
 
-#: ajax/boot.php:97
+#: ajax/boot.php:98
 msgid "Assign to me"
 msgstr "自分が担当"
 
-#: ajax/boot.php:98
+#: ajax/boot.php:99
 msgid "Change status"
 msgstr "状態を変更"
 
-#: ajax/boot.php:99
+#: ajax/boot.php:100
 msgid "Reply"
 msgstr "返信"
 
-#: ajax/boot.php:100
+#: ajax/boot.php:101
 msgid "Write a short reply…"
 msgstr "短く返信する…"
 
-#: ajax/boot.php:101
+#: ajax/boot.php:102
 msgid "Send"
 msgstr "送信"
 
-#: ajax/boot.php:102
+#: ajax/boot.php:103
 msgid "Done"
 msgstr "完了"
 
-#: ajax/boot.php:103
+#: ajax/boot.php:104
 msgid "That did not work"
 msgstr "動作しません"
 
-#: ajax/boot.php:104
+#: ajax/boot.php:105
 msgid "You are not allowed to do that"
 msgstr "権限がありません"
 
-#: ajax/boot.php:106
+#: ajax/boot.php:107
 msgid "Which items"
 msgstr "どのアイテム"
 
-#: ajax/boot.php:107
+#: ajax/boot.php:108
 msgid "Which events"
 msgstr "どのイベント"
 
-#: ajax/boot.php:108
+#: ajax/boot.php:109
 msgid "How to be alerted"
 msgstr "通知方法"
 
-#: ajax/boot.php:109
+#: ajax/boot.php:110
 msgid "Turn off the event types you never want to see in the bell."
 msgstr "ベルに表示したくないイベント種別をオフにしてください。"
 
-#: ajax/boot.php:110
+#: ajax/boot.php:111
 msgid "Desktop notifications"
 msgstr "デスクトップ通知"
 
-#: ajax/boot.php:111
-msgid "Show a system notification when something new arrives. Your browser will ask for permission."
-msgstr "新しい通知があった際にシステム通知を表示します。ブラウザから確認が表示されます。"
-
 #: ajax/boot.php:112
+msgid ""
+"Show a system notification when something new arrives. Your browser will ask "
+"for permission."
+msgstr ""
+"新しい通知があった際にシステム通知を表示します。ブラウザから確認が表示されま"
+"す。"
+
+#: ajax/boot.php:113
 msgid "Play a sound"
 msgstr "音を鳴らす"
 
-#: ajax/boot.php:113
+#: ajax/boot.php:114
 msgid "A short chime when a new notification arrives."
 msgstr "新しい通知があった際に短いチャイムを鳴らします。"
 
-#: ajax/boot.php:114
+#: ajax/boot.php:115
 msgid "Your browser blocked notifications for this site."
 msgstr "ブラウザがこのサイトからの通知をブロックしています。"
 
-#: ajax/boot.php:116
+#: ajax/boot.php:117
 msgid "New notification"
 msgstr "新しい通知"
 
-#: ajax/boot.php:117
+#: ajax/boot.php:118
 msgid "{name} and {n} others"
 msgstr "{name} と他 {n} 人"
 
-#: ajax/boot.php:119
+#: ajax/boot.php:120
 msgid "Reminders"
 msgstr "リマインダー"
 
-#: ajax/boot.php:120
+#: ajax/boot.php:121
 msgid "What still needs doing?"
 msgstr "やるべきことは？"
 
-#: ajax/boot.php:121 src/Notification.php:93 src/Notification.php:527
+#: ajax/boot.php:122 src/Notification.php:105 src/Notification.php:569
 msgid "New task"
 msgstr "新しいタスク"
 
-#: ajax/boot.php:122
+#: ajax/boot.php:123
 msgid "Remind me at"
 msgstr "リマインダー設定 :"
 
-#: ajax/boot.php:123
+#: ajax/boot.php:124
 msgid "In 1 hour"
 msgstr "1 時間後"
 
-#: ajax/boot.php:124
+#: ajax/boot.php:125
 msgid "Tomorrow 9:00"
 msgstr "明日 9:00"
 
-#: ajax/boot.php:125
+#: ajax/boot.php:126
 msgid "Add"
 msgstr "追加"
 
-#: ajax/boot.php:126
+#: ajax/boot.php:127
 msgid "Nothing on your list"
 msgstr "リストに何もありません"
 
-#: ajax/boot.php:127
+#: ajax/boot.php:128
 msgid "Jot something down and it will find you here."
 msgstr "ここに書き留めておけば、後で確認できます。"
 
-#: ajax/boot.php:128
+#: ajax/boot.php:129
 msgid "Mark as done"
 msgstr "完了とマーク"
 
-#: ajax/boot.php:129
+#: ajax/boot.php:130
 msgid "Not done yet"
 msgstr "未了"
 
-#: ajax/boot.php:130
+#: ajax/boot.php:131
 msgid "Delete"
 msgstr "削除"
 
-#: ajax/boot.php:131
+#: ajax/boot.php:132
 msgid "Due"
 msgstr "期限"
 
-#: ajax/boot.php:132
+#: ajax/boot.php:133
 msgid "Reminder"
 msgstr "リマインダー"
 
-#: ajax/boot.php:134
+#: ajax/boot.php:135
 msgid "Create reminder"
 msgstr "リマインダーを作成"
 
-#: ajax/boot.php:135
+#: ajax/boot.php:136
 msgid "No time, just add to my list"
 msgstr "時刻なしでリストに追加"
 
-#: ajax/boot.php:136
+#: ajax/boot.php:137
 msgid "Added to your reminders"
 msgstr "リマインダーに追加しました"
 
-#: ajax/boot.php:137
+#: ajax/boot.php:138
 msgid "Already on your reminder list"
 msgstr "すでにリマインダーリストにあります"
 
-#: src/Config.php:129
+#: front/config.form.php:24
+msgid "Settings saved"
+msgstr "設定を保存しました"
+
+#: front/config.form.php:29
+#, php-format
+msgid "Entity watch defaults applied to %d users"
+msgstr "%d 人のユーザーにエンティティー監視の既定値を適用しました"
+
+#: front/config.form.php:38 setup.php:50
+msgid "Notifier - In-app notifications"
+msgstr "通知ベル - アプリ内通知"
+
+#: src/Config.php:150
 msgid "Notifier"
 msgstr "通知ベル"
 
-#: src/Config.php:146
+#: src/Config.php:167
 msgid "Notification bell settings"
 msgstr "通知ベル設定"
 
-#: src/Config.php:151
+#: src/Config.php:172
 msgid "General"
 msgstr "全般"
 
-#: src/Config.php:155
+#: src/Config.php:176
 msgid "Polling interval (seconds)"
 msgstr "チェック間隔 (秒)"
 
-#: src/Config.php:158
-msgid "How often an open page checks for new notifications. Hidden tabs pause automatically."
-msgstr "新しい通知をチェックする頻度。非表示タブでは自動的にチェックを一時停止します。"
+#: src/Config.php:179
+msgid ""
+"How often an open page checks for new notifications. Hidden tabs pause "
+"automatically."
+msgstr ""
+"新しい通知をチェックする頻度。非表示タブでは自動的にチェックを一時停止しま"
+"す。"
 
-#: src/Config.php:163
+#: src/Config.php:184
 msgid "Notifications per page"
 msgstr "ページごとの通知"
 
-#: src/Config.php:166
+#: src/Config.php:187
 msgid "Size of one batch in the panel. Users can load more."
 msgstr "パネル内の一括処理のサイズ。より多くの処理を行うことができます。"
 
-#: src/Config.php:171
+#: src/Config.php:192
 msgid "Retention (days)"
 msgstr "保持期間 (日)"
 
-#: src/Config.php:174
-msgid "Read notifications older than this are purged by the NotifierCleanup cron task. 0 keeps everything."
-msgstr "この日数より古い既読の通知は、通知クリーンアップ cron タスクで抹消します。0 ですべて保持。"
+#: src/Config.php:195
+msgid ""
+"Read notifications older than this are purged by the NotifierCleanup cron "
+"task. 0 keeps everything."
+msgstr ""
+"この日数より古い既読の通知は、通知クリーンアップ cron タスクで抹消します。0 "
+"ですべて保持。"
 
-#: src/Config.php:179
+#: src/Config.php:200
 msgid "Show the bell in the self-service interface"
 msgstr "セルフサービス インターフェースにベルを表示"
 
-#: src/Config.php:181
-msgid "On by default. Turn this off to limit the bell to the central (technician) interface."
-msgstr "標準ではオフになっており、ベルはセンター (技術者) インターフェースのみに制限しています。"
+#: src/Config.php:202
+msgid ""
+"On by default. Turn this off to limit the bell to the central (technician) "
+"interface."
+msgstr ""
+"標準ではオフになっており、ベルはセンター (技術者) インターフェースのみに制限"
+"しています。"
 
-#: src/Config.php:185
+#: src/Config.php:208
 msgid "Features"
 msgstr "機能"
 
-#: src/Config.php:189
+#: src/Config.php:212
 msgid "Enable @-mentions"
 msgstr "@ メンションを有効に"
 
-#: src/Config.php:191
-msgid "Naming a user in a followup, task or solution notifies them even when they are not an actor on the item."
-msgstr "回答やタスク、解決において、そのアイテムの関係者ではなくとも、文中に名前がある場合には通知します。"
+#: src/Config.php:214
+msgid ""
+"Naming a user in a followup, task or solution notifies them even when they "
+"are not an actor on the item."
+msgstr ""
+"回答やタスク、解決において、そのアイテムの関係者ではなくとも、文中に名前があ"
+"る場合には通知します。"
 
-#: src/Config.php:196
+#: src/Config.php:219
 msgid "Enable quick actions"
 msgstr "クイック操作を有効に"
 
-#: src/Config.php:198
-msgid "Take the item, change its status or post a followup straight from the bell. Every action is rights-checked."
-msgstr "ベルからアイテムを選び、直接、その状態を変更したり回答を投稿したりすることができます。すべての操作においてあらかじめ権限をチェックします。"
+#: src/Config.php:221
+msgid ""
+"Take the item, change its status or post a followup straight from the bell. "
+"Every action is rights-checked."
+msgstr ""
+"ベルからアイテムを選び、直接、その状態を変更したり回答を投稿したりすることが"
+"できます。すべての操作においてあらかじめ権限をチェックします。"
 
-#: src/Config.php:203
+#: src/Config.php:226
 msgid "Enable snooze"
 msgstr "スヌーズを有効に"
 
-#: src/Config.php:205
+#: src/Config.php:228
 msgid "Lets users hide a notification until later instead of marking it read."
 msgstr "既読にせず、いったん通知を非表示にし、後でまた通知します。"
 
-#: src/Config.php:210
+#: src/Config.php:233
 msgid "Enable entity watch"
 msgstr "エンティティー監視を有効にする"
 
-#: src/Config.php:212
-msgid "Lets technicians opt in to a bell for every new ticket, change or problem created in an entity they have update rights in, even before anyone is assigned."
-msgstr "更新権限を持つエンティティーで新しいチケット・変更・問題が作成されるたびに、担当者の割り当て前でも技術者が通知を受け取れるようにします。"
+#: src/Config.php:235
+msgid ""
+"Lets technicians opt in to a bell for every new ticket, change or problem "
+"created in an entity they have update rights in, even before anyone is "
+"assigned."
+msgstr ""
+"更新権限を持つエンティティーで新しいチケット・変更・問題が作成されるたびに、"
+"担当者の割り当て前でも技術者が通知を受け取れるようにします。"
 
-#: src/Config.php:217
+#: src/Config.php:242
 msgid "Enable deadline notifications"
 msgstr "締切通知を有効に"
 
-#: src/Config.php:219
-msgid "The NotifierDeadline cron task warns assignees before and after the resolution deadline is reached."
+#: src/Config.php:244
+msgid ""
+"The NotifierDeadline cron task warns assignees before and after the "
+"resolution deadline is reached."
 msgstr "締切通知 cron タスクが解決締切前後に、担当者に警告を通知します。"
 
-#: src/Config.php:224
+#: src/Config.php:249
 msgid "Deadline warning lead time (minutes)"
 msgstr "締切警告事前時間 (分)"
 
-#: src/Config.php:227
+#: src/Config.php:252
 msgid "How long before time to resolve the first warning fires."
 msgstr "解決締切のどれぐらい前に最初の通知を発するかを指定します。"
 
-#: src/Config.php:231
+#: src/Config.php:256
 msgid "Event types"
 msgstr "イベント種別"
 
-#: src/Config.php:233
-msgid "Turn an event off here and it is never recorded for anyone. Users can additionally opt out per event in their own preferences."
-msgstr "ここで通知しないイベント種別を指定します。ここでの設定は全員に共通です。個々のユーザーは自身の設定で、イベント種別ごとに通知を受けないようにできます。"
+#: src/Config.php:258
+msgid ""
+"Turn an event off here and it is never recorded for anyone. Users can "
+"additionally opt out per event in their own preferences."
+msgstr ""
+"ここで通知しないイベント種別を指定します。ここでの設定は全員に共通です。個々"
+"のユーザーは自身の設定で、イベント種別ごとに通知を受けないようにできます。"
 
-#: src/Config.php:247
+#: src/Config.php:272
 msgctxt "button"
 msgid "Save"
 msgstr "保存"
 
-#: src/Notification.php:62
+#: src/Config.php:285
+msgid "Bell colour"
+msgstr "ベルの色"
+
+#: src/Config.php:287
+msgid "By default the bell follows the colour of the GLPI theme."
+msgstr "既定では、ベルは GLPI テーマの色に従います。"
+
+#: src/Config.php:292 src/Config.php:294
+msgid "Use a custom colour"
+msgstr "カスタムカラーを使用する"
+
+#: src/Config.php:310
+msgid "Entity watch defaults"
+msgstr "エンティティー監視の既定値"
+
+#: src/Config.php:312
+msgid ""
+"Turn \"New in my entities\" on for everyone, or per profile. Users who never "
+"saved their own preferences get these values. Users can still change it "
+"themselves."
+msgstr ""
+"「エンティティーの新規」を全員またはプロファイルごとにオンにします。自分の設"
+"定を保存したことがないユーザーにはこの値が適用されます。ユーザーは後から自分"
+"で変更できます。"
+
+#: src/Config.php:321 src/Config.php:326
+msgid "All profiles"
+msgstr "すべてのプロファイル"
+
+#: src/Config.php:333
+msgid "Like all profiles"
+msgstr "すべてのプロファイルと同じ"
+
+#: src/Config.php:334
+msgid "On"
+msgstr "オン"
+
+#: src/Config.php:335
+msgid "Off"
+msgstr "オフ"
+
+#: src/Config.php:357
+msgid ""
+"Also apply to users who already saved their own preferences (overwrites "
+"their entity choice)"
+msgstr ""
+"設定を保存済みのユーザーにも適用する（エンティティーの選択を上書きします）"
+
+#: src/Notification.php:74
 msgid "Notification"
 msgid_plural "Notifications"
 msgstr[0] "通知"
 
-#: src/Notification.php:90
+#: src/Notification.php:102
 msgid "Assignment"
 msgstr "担当"
 
-#: src/Notification.php:91
+#: src/Notification.php:103
 msgid "Creation"
 msgstr "作成"
 
-#: src/Notification.php:92 src/Notification.php:480
+#: src/Notification.php:104 src/Notification.php:517
 msgid "New comment"
 msgstr "新しいコメント"
 
-#: src/Notification.php:94 src/Notification.php:552
+#: src/Notification.php:106 src/Notification.php:594
 msgid "Solution proposed"
 msgstr "解決の提案"
 
-#: src/Notification.php:95 src/Notification.php:407 src/Notification.php:449
+#: src/Notification.php:107 src/Notification.php:439 src/Notification.php:481
 msgid "Status changed"
 msgstr "状態の変更"
 
-#: src/Notification.php:96 src/Notification.php:410
+#: src/Notification.php:108 src/Notification.php:442
 msgid "Item updated"
 msgstr "アイテムの更新"
 
-#: src/Notification.php:97
+#: src/Notification.php:109
 msgid "Approval"
 msgstr "承認要求"
 
-#: src/Notification.php:98
+#: src/Notification.php:110
 msgid "Mention"
 msgstr "メンション"
 
-#: src/Notification.php:99
+#: src/Notification.php:111
 msgid "Deadline"
 msgstr "締切"
 
-#: src/Notification.php:385
+#: src/Notification.php:421
 msgid "New item concerning you"
 msgstr "自分に関わる新アイテム"
 
-#: src/Notification.php:395
+#: src/Notification.php:427
 msgid "New item in an entity you watch"
 msgstr "監視中のエンティティーの新しいアイテム"
 
-#: src/Notification.php:441
+#: src/Notification.php:473
 msgid "New project task concerning you"
 msgstr "自分に関わる新プロジェクトタスク"
 
-#: src/Notification.php:452
+#: src/Notification.php:484
 msgid "Project task updated"
 msgstr "プロジェクトタスクの更新"
 
-#: src/Notification.php:615
+#: src/Notification.php:657
 msgid "Approval requested"
 msgstr "承認要求"
 
-#: src/Notification.php:632
+#: src/Notification.php:674
 msgid "Approval status changed"
 msgstr "承認要求の状態変更"
 
-#: src/Notification.php:690
+#: src/Notification.php:732
 msgid "You have been assigned"
 msgstr "あなたが担当に"
 
-#: src/Notification.php:726
+#: src/Notification.php:768
 msgid "Your group has been assigned"
 msgstr "あなたのグループが担当に"
 
-#: src/Notification.php:765
+#: src/Notification.php:807
 msgid "You have been added to a project task"
 msgstr "プロジェクトタスクの担当に"
 
-#: src/Notification.php:802
+#: src/Notification.php:864
 msgid "You were mentioned"
 msgstr "メンションされてます"
 
-#: src/Notification.php:1605
+#: src/Notification.php:1740
 msgid "Purge old in-app notifications"
 msgstr "古い内蔵通知の抹消"
 
-#: src/Notification.php:1607
+#: src/Notification.php:1742
 msgid "Notify assignees about approaching resolution deadlines"
 msgstr "解決締切が迫っていることを担当者に通知"
 
-#: src/Notification.php:1742
+#: src/Notification.php:1877
 msgid "Resolution deadline passed"
 msgstr "解決締切が過ぎました"
 
-#: src/Notification.php:1743
+#: src/Notification.php:1878
 msgid "Resolution deadline approaching"
 msgstr "解決締切が迫っています"
+
+#: ajax/boot.php
+msgid "Today"
+msgstr "今日"
+
+#: ajax/boot.php
+msgid "Yesterday"
+msgstr "昨日"
+
+#: ajax/boot.php
+msgid "Earlier"
+msgstr "それ以前"
+
+#: ajax/boot.php
+msgid "Undo"
+msgstr "元に戻す"
+
+#: ajax/boot.php
+msgid "Marked as read"
+msgstr "既読にしました"
+
+#: ajax/boot.php
+msgid "Mentions"
+msgstr "メンション"
+
+#: ajax/boot.php
+msgid "All types"
+msgstr "すべての種類"
+
+#: ajax/boot.php
+msgid "Display density"
+msgstr "表示密度"
+
+#: ajax/boot.php
+msgid "Compact"
+msgstr "コンパクト"
+
+#: ajax/boot.php
+msgid "Comfortable"
+msgstr "ゆったり"
+
+#: ajax/boot.php
+msgid "More actions"
+msgstr "その他の操作"
+
+#: ajax/boot.php
+msgid "Choose a time within 7 days"
+msgstr "7日以内の日時を選択"
+
+#: ajax/boot.php
+msgid "Mark all matches as read"
+msgstr "検索結果をすべて既読にする"
+
+#: ajax/boot.php
+msgid "No matching notifications"
+msgstr "該当する通知がありません"
+
+#: ajax/boot.php
+msgid "Change the filter or search term."
+msgstr "フィルターまたは検索語を変更してください。"
+
+#: ajax/boot.php
+msgid "Choose the spacing between notifications on this device."
+msgstr "この端末での通知の間隔を選択します。"
+
+#: ajax/boot.php
+msgid "Mark as read on open"
+msgstr "開いたときに既読にする"
+
+#: ajax/boot.php
+msgid "Turn this off to keep notifications unread when you open an item."
+msgstr "オフにすると、項目を開いても通知は未読のままになります。"

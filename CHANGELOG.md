@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.0] - 2026-12-20
+
+- Redesigned the bell for desktop and mobile with day groups, filters and compact mode
+- Added undo, custom snooze times, draft preservation and a “Mark as read on open” toggle
+- Added entity defaults and custom bell colours ([#7](https://github.com/dvbnl/glpi-plugin-notifier/issues/7))
+- Fixed search counts, pagination and mark all as read ([#8](https://github.com/dvbnl/glpi-plugin-notifier/issues/8))
+
 ## [1.0.6] - 2026-09-25
 
 ### Security

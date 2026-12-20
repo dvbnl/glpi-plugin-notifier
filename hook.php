@@ -96,6 +96,7 @@ function plugin_notifier_install(): bool
             `notify_event_deadline`       TINYINT NOT NULL DEFAULT 1,
             `desktop_enabled`             TINYINT NOT NULL DEFAULT 0,
             `sound_enabled`               TINYINT NOT NULL DEFAULT 0,
+            `read_on_open`                TINYINT NOT NULL DEFAULT 1,
             `date_mod`                    TIMESTAMP NULL DEFAULT NULL,
             PRIMARY KEY (`users_id`)
         ) ENGINE=InnoDB DEFAULT CHARSET={$default_charset} COLLATE={$default_collation} ROW_FORMAT=DYNAMIC";
@@ -114,9 +115,11 @@ function plugin_notifier_install(): bool
         }
         $migration->addField('glpi_plugin_notifier_preferences', 'desktop_enabled', 'bool', ['value' => 0]);
         $migration->addField('glpi_plugin_notifier_preferences', 'sound_enabled', 'bool', ['value' => 0]);
+        $migration->addField('glpi_plugin_notifier_preferences', 'read_on_open', 'bool', ['value' => 1]);
     }
 
     GlpiPlugin\Notifier\Note::ensureSchema();
+    GlpiPlugin\Notifier\EntityDefaults::ensureSchema();
 
     // Drop legacy RBAC artefacts from earlier versions.
     if ($DB->tableExists('glpi_plugin_notifier_profiles')) {
@@ -161,6 +164,7 @@ function plugin_notifier_uninstall(): bool
         'glpi_plugin_notifier_notifications',
         'glpi_plugin_notifier_preferences',
         'glpi_plugin_notifier_notes',
+        'glpi_plugin_notifier_profiledefaults',
         'glpi_plugin_notifier_profiles', // legacy
     ];
 
